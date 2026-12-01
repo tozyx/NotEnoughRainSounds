@@ -26,13 +26,11 @@ processResources {
 shadowJar {
     exclude 'architectury.common.json'
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier = 'dev-shadow'
+    archiveClassifier = ''
 }
 
-remapJar {
+tasks.named('assemble') {
     dependsOn shadowJar
-    inputFile.set shadowJar.archiveFile
-    archiveClassifier = null
 }
 
 jar {

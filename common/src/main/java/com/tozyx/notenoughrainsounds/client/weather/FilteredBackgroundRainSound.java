@@ -21,14 +21,15 @@ final class FilteredBackgroundRainSound extends BackgroundRainSound implements T
         sourcePoint = new Vec3(x, y, z);
     }
 
-    @Override public WeighedSoundEvents resolve(SoundManager manager) {
-        WeighedSoundEvents outdoor = super.resolve(manager);
+    @Override public WeighedSoundEvents getOrResolve(SoundManager manager) {
+        WeighedSoundEvents outdoor = super.getOrResolve(manager);
         if (!initiallyBlocked || outdoor == null || outdoor.getSubtitle() == null) return outdoor;
         if (shelteredEvent == null) {
             shelteredEvent = new WeighedSoundEvents(WeatherSoundPolicy.Event.RAIN_ABOVE.replacement(),
                     "subtitles.notenoughrainsounds.weather.rain.above");
             shelteredEvent.addSound(outdoor);
         }
+        soundEvent = shelteredEvent;
         return shelteredEvent;
     }
 

@@ -1,21 +1,25 @@
 package com.tozyx.notenoughrainsounds.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.mojang.blaze3d.audio.Channel;
 import com.tozyx.notenoughrainsounds.client.NotEnoughRainSoundsClient;
 import com.tozyx.notenoughrainsounds.client.audio.PauseAudioController;
 import com.tozyx.notenoughrainsounds.client.audio.PauseChannel;
 import com.tozyx.notenoughrainsounds.client.audio.PauseReasons;
 import com.tozyx.notenoughrainsounds.client.audio.PauseRequestContext;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import com.mojang.blaze3d.audio.Channel;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import net.minecraft.client.Camera;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.sounds.SoundSource;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,42 +32,49 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SoundEngine.class)
 public abstract class SoundEnginePauseMixin {
     @Shadow @Final private Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel;
+    @Shadow private boolean loaded;
     @Unique private final PauseAudioController<SoundInstance> notenoughrainsounds$pause = new PauseAudioController<>();
 
     @Unique private final PauseReasons notenoughrainsounds$reasons = new PauseReasons();
 
-    // Keep the engine method itself running, including other mods' HEAD/TAIL callbacks.
-    // Only substitute the native channel dispatch when the game owns a smooth pause.
-    @WrapOperation(method = "pause", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/sounds/ChannelAccess;executeOnChannels(Ljava/util/function/Consumer;)V"))
-    private void notenoughrainsounds$pause(ChannelAccess channels, Consumer<Stream<Channel>> action,
-            Operation<Void> original) {
+    @Inject(method = "pauseAllExcept", at = @At("HEAD"))
+    private void notenoughrainsounds$preparePause(SoundSource[] ignoredSources, CallbackInfo callback,
+            @Share("smoothPause") LocalBooleanRef smoothPause) {
+        if (!loaded) return;
         boolean game = PauseRequestContext.gameRequest();
         notenoughrainsounds$reasons.pause(game);
         if (!game || !NotEnoughRainSoundsClient.smoothPauseEnabled()) {
             if (game) notenoughrainsounds$pause.finishWithoutFade();
-            original.call(channels, action);
             return;
         }
+        var ignored = List.of(ignoredSources);
         Map<SoundInstance, PauseAudioController.Voice> voices = new IdentityHashMap<>();
-        instanceToChannel.forEach((sound, handle) -> voices.put(sound, new PauseAudioController.Voice() {
-            @Override public boolean alive() {
-                return instanceToChannel.get(sound) == handle && !handle.isStopped();
-            }
-            @Override public void updateVolume() {
-                float gain = notenoughrainsounds$pause.multiplier(sound);
-                handle.execute(channel -> ((PauseChannel) channel).notenoughrainsounds$pauseGain(gain));
-            }
-            @Override public void pause() {
-                handle.execute(channel -> ((PauseChannel) channel).notenoughrainsounds$pauseAfterFade());
-            }
-            @Override public void resume() {
-                handle.execute(channel -> ((PauseChannel) channel).notenoughrainsounds$resumeAfterFade());
-            }
-        }));
-        if (notenoughrainsounds$pause.pause(voices, System.nanoTime())) {
-            original.call(channels, notenoughrainsounds$noChannelAction());
-        } else original.call(channels, action);
+        instanceToChannel.forEach((sound, handle) -> {
+            if (ignored.contains(sound.getSource())) return;
+            voices.put(sound, new PauseAudioController.Voice() {
+                @Override public boolean alive() {
+                    return instanceToChannel.get(sound) == handle && !handle.isStopped();
+                }
+                @Override public void updateVolume() {
+                    float gain = notenoughrainsounds$pause.multiplier(sound);
+                    handle.execute(channel -> ((PauseChannel) channel).notenoughrainsounds$pauseGain(gain));
+                }
+                @Override public void pause() {
+                    handle.execute(channel -> ((PauseChannel) channel).notenoughrainsounds$pauseAfterFade());
+                }
+                @Override public void resume() {
+                    handle.execute(channel -> ((PauseChannel) channel).notenoughrainsounds$resumeAfterFade());
+                }
+            });
+        });
+        smoothPause.set(notenoughrainsounds$pause.pause(voices, System.nanoTime()));
+    }
+
+    @WrapOperation(method = "pauseAllExcept", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;execute(Ljava/util/function/Consumer;)V"))
+    private void notenoughrainsounds$pauseChannel(ChannelAccess.ChannelHandle handle, Consumer<Channel> action,
+            Operation<Void> original, @Share("smoothPause") LocalBooleanRef smoothPause) {
+        if (!smoothPause.get()) original.call(handle, action);
     }
 
     @WrapOperation(method = "resume", at = @At(value = "INVOKE",

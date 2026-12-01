@@ -2,7 +2,7 @@ package com.tozyx.notenoughrainsounds.client.gui;
 
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -25,7 +25,7 @@ final class SettingsList extends ContainerObjectSelectionList<SettingsList.Row> 
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    protected int scrollBarX() {
         return getWidth() / 2 + getRowWidth() / 2 + 6;
     }
 
@@ -37,11 +37,11 @@ final class SettingsList extends ContainerObjectSelectionList<SettingsList.Row> 
         }
 
         @Override
-        public void render(GuiGraphics graphics, int index, int top, int left, int width, int height,
-                           int mouseX, int mouseY, boolean hovered, float partialTick) {
-            widget.setPosition(left, top + 2);
-            widget.setWidth(width);
-            widget.render(graphics, mouseX, mouseY, partialTick);
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered,
+                                   float partialTick) {
+            widget.setPosition(getContentX(), getContentY() + 2);
+            widget.setWidth(getContentWidth());
+            widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
 
         @Override

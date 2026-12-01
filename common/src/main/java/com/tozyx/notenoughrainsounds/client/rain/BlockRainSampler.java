@@ -39,11 +39,11 @@ final class BlockRainSampler {
         }
         int motionBlockingHeight = world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         int topY = Math.max(motionBlockingHeight, world.getHeight(Heightmap.Types.WORLD_SURFACE, x, z)) - 1;
-        if (topY < world.getMinBuildHeight() || topY - listener.y > settings.verticalRange + 1 + BAMBOO_SOURCE_MAX_DROP) {
+        if (topY < world.getMinY() || topY - listener.y > settings.verticalRange + 1 + BAMBOO_SOURCE_MAX_DROP) {
             return null;
         }
         // Outline shapes supplement the heightmap for thin, non-colliding drip plants.
-        int bottomY = Math.max(world.getMinBuildHeight(), Math.max(motionBlockingHeight - 1, topY - 4));
+        int bottomY = Math.max(world.getMinY(), Math.max(motionBlockingHeight - 1, topY - 4));
         for (int y = topY; y >= bottomY; y--) {
             BlockPos position = new BlockPos(x, y, z);
             BlockState state = world.getBlockState(position);
@@ -64,7 +64,7 @@ final class BlockRainSampler {
             double height = Math.max(solidHeight, fluidHeight);
             Vec3 impact = new Vec3(x + center.x, y + height, z + center.z);
             BlockPos above = BlockPos.containing(impact.x, impact.y + 0.01, impact.z);
-            if (world.getBiome(above).value().getPrecipitationAt(above) != Biome.Precipitation.RAIN) {
+            if (world.getPrecipitationAt(above) != Biome.Precipitation.RAIN) {
                 return null;
             }
             boolean waterAboveBlock = fluid.is(FluidTags.WATER) && fluidHeight > solidHeight;

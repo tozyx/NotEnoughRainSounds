@@ -38,9 +38,9 @@ final class MaterialRainSound extends AbstractTickableSoundInstance implements F
     }
 
     @Override
-    public WeighedSoundEvents resolve(SoundManager manager) {
+    public WeighedSoundEvents getOrResolve(SoundManager manager) {
         if (!resolved) {
-            event = super.resolve(manager);
+            event = super.getOrResolve(manager);
             resolved = true;
             if (sound != null) {
                 resourceVolume = sound.getVolume().sample(random);

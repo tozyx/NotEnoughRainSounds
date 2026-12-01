@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.IntConsumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -66,7 +66,7 @@ public final class SoundConfigScreen extends Screen {
         int left = (width - buttonWidth * 3 - 8) / 2;
         addRenderableWidget(Button.builder(text("save"), button -> save())
                 .bounds(left, height - 28, buttonWidth, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> minecraft.gui.setScreen(parent))
                 .bounds(left + buttonWidth + 4, height - 28, buttonWidth, 20).build());
         addRenderableWidget(Button.builder(text("defaults"), button -> reset())
                 .bounds(left + 2 * (buttonWidth + 4), height - 28, buttonWidth, 20).build());
@@ -177,8 +177,8 @@ public final class SoundConfigScreen extends Screen {
         input.setTooltip(Tooltip.create(text("selector_help")));
         settings.add(input);
         if (overrides) {
-            settings.add(CycleButton.<RainMaterial>builder(type -> materialName(type.id()))
-                    .withValues(RainMaterial.values()).withInitialValue(overrideTarget)
+            settings.add(CycleButton.<RainMaterial>builder(type -> materialName(type.id()), overrideTarget)
+                    .withValues(RainMaterial.values())
                     .create(0, 0, 310, 20, text("target"), (button, value) -> overrideTarget = value));
         }
         link(text("add_rule"), this::addRule, "add_rule_help");
@@ -274,20 +274,20 @@ public final class SoundConfigScreen extends Screen {
     }
 
     private void refresh() {
-        scroll = settings.getScrollAmount();
+        scroll = settings.scrollAmount();
         rebuildWidgets();
     }
 
     @Override
-    public void resize(net.minecraft.client.Minecraft minecraft, int width, int height) {
-        if (settings != null) scroll = settings.getScrollAmount();
-        super.resize(minecraft, width, height);
+    public void resize(int width, int height) {
+        if (settings != null) scroll = settings.scrollAmount();
+        super.resize(width, height);
     }
 
     private void save() {
         try {
             NotEnoughRainSoundsClient.saveConfig(draft);
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         } catch (IOException | RuntimeException exception) {
             NotEnoughRainSounds.LOGGER.error("Cannot save client sound settings", exception);
             status = text("save_failed");
@@ -295,14 +295,14 @@ public final class SoundConfigScreen extends Screen {
     }
 
     private void reset() {
-        scroll = settings.getScrollAmount();
-        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+        scroll = settings.scrollAmount();
+        minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
             if (confirmed) {
                 draft = new SoundConfig();
                 status = null;
                 scroll = 0;
             }
-            minecraft.setScreen(this);
+            minecraft.gui.setScreen(this);
         }, text("defaults"), text("defaults_confirm")));
     }
 
@@ -312,26 +312,26 @@ public final class SoundConfigScreen extends Screen {
             case MATERIAL -> navigate(Page.MATERIALS);
             case EXCLUSIONS -> navigate(Page.MATERIAL);
             case OVERRIDES -> navigate(Page.ADVANCED);
-            default -> minecraft.setScreen(parent);
+            default -> minecraft.gui.setScreen(parent);
         }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 11, 0xFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(font, title, width / 2, 11, 0xFFFFFFFF);
         Component subtitle = switch (page) {
             case MATERIAL -> materialName(materialId);
             case EXCLUSIONS -> text("exclusions_title", materialName(materialId));
             case OVERRIDES -> text("overrides_title");
             default -> text("draft_hint");
         };
-        graphics.drawCenteredString(font, subtitle, width / 2, 54, 0xAAAAAA);
+        graphics.centeredText(font, subtitle, width / 2, 54, 0xFFAAAAAA);
         Component message = status != null ? status
                 : text(page == Page.WEATHER ? "weather_setup_hint" : "weather_hint");
         int y = height - 61;
         for (var line : font.split(message, width - 24).stream().limit(2).toList()) {
-            graphics.drawCenteredString(font, line, width / 2, y, status == null ? 0xAAAAAA : 0xFF7777);
+            graphics.centeredText(font, line, width / 2, y, status == null ? 0xFFAAAAAA : 0xFFFF7777);
             y += 10;
         }
     }

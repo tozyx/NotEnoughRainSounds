@@ -5,7 +5,7 @@ import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 /** Native timing and position; spatial mono samples, with filtering instead of slowed sheltered rain. */
@@ -15,7 +15,7 @@ class BackgroundRainSound extends AbstractSoundInstance {
     private float resourceVolume = 1;
     private float resourcePitch = 1;
 
-    BackgroundRainSound(SoundInstance original, ResourceLocation replacement, double multiplier) {
+    BackgroundRainSound(SoundInstance original, Identifier replacement, double multiplier) {
         super(replacement, original.getSource(), RandomSource.create());
         float nativeVolume = original instanceof AbstractSoundInstanceAccessor properties
                 ? properties.notenoughrainsounds$getBaseVolume() : original.getVolume();
@@ -24,13 +24,13 @@ class BackgroundRainSound extends AbstractSoundInstance {
         volume = nativeVolume * (float) multiplier;
         pitch = nativePitch;
         if (replacement.equals(WeatherSoundPolicy.Event.RAIN.replacement())
-                && original.getLocation().equals(WeatherSoundPolicy.Event.RAIN_ABOVE.original())) {
+                && original.getIdentifier().equals(WeatherSoundPolicy.Event.RAIN_ABOVE.original())) {
             // Reconstruct the dry gain before the dynamic envelope applies the native half-volume.
             volume *= 2;
             pitch *= 2;
         }
         if (replacement.equals(WeatherSoundPolicy.Event.RAIN_ABOVE.replacement())) {
-            if (original.getLocation().equals(WeatherSoundPolicy.Event.RAIN_ABOVE.original())) {
+            if (original.getIdentifier().equals(WeatherSoundPolicy.Event.RAIN_ABOVE.original())) {
                 // Vanilla's half speed suits its own above sample. Our already-filtered recording
                 // must retain the speed and rhythm of actual rainfall instead of stretching to 5 s.
                 pitch *= 2;
@@ -53,9 +53,9 @@ class BackgroundRainSound extends AbstractSoundInstance {
     @Override public float getPitch() { return pitch * resourcePitch; }
 
     @Override
-    public WeighedSoundEvents resolve(SoundManager manager) {
+    public WeighedSoundEvents getOrResolve(SoundManager manager) {
         if (!resolved) {
-            event = super.resolve(manager);
+            event = super.getOrResolve(manager);
             resolved = true;
             if (sound != null) {
                 resourceVolume = sound.getVolume().sample(random);

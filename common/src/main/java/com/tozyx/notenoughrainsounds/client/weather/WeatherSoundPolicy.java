@@ -3,7 +3,7 @@ package com.tozyx.notenoughrainsounds.client.weather;
 import com.tozyx.notenoughrainsounds.NotEnoughRainSounds;
 import com.tozyx.notenoughrainsounds.client.config.SoundConfig;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Pure routing policy shared by the background controller and native weather interception. */
 public final class WeatherSoundPolicy {
@@ -14,21 +14,21 @@ public final class WeatherSoundPolicy {
         RAIN_ABOVE("weather.rain.above", "weather.rain.above", true),
         THUNDER("entity.lightning_bolt.thunder", "weather.thunder", false);
 
-        private final ResourceLocation original;
-        private final ResourceLocation replacement;
+        private final Identifier original;
+        private final Identifier replacement;
         private final boolean rain;
 
         Event(String original, String replacement, boolean rain) {
-            this.original = ResourceLocation.withDefaultNamespace(original);
+            this.original = Identifier.withDefaultNamespace(original);
             this.replacement = NotEnoughRainSounds.id(replacement);
             this.rain = rain;
         }
 
-        public ResourceLocation original() {
+        public Identifier original() {
             return original;
         }
 
-        public ResourceLocation replacement() {
+        public Identifier replacement() {
             return replacement;
         }
 
@@ -40,14 +40,14 @@ public final class WeatherSoundPolicy {
     public enum Action { KEEP_ORIGINAL, REPLACE, MUTE }
 
     /** Volume is the mod multiplier, not native source volume, distance or weather-channel volume. */
-    public record Decision(Action action, ResourceLocation event, double volumeMultiplier) {}
+    public record Decision(Action action, Identifier event, double volumeMultiplier) {}
 
     /**
      * Requires a validated config. A replacement must have a nonempty, resolved sound event.
      * Missing material is a preparation fallback, not a layer mixed with a ready replacement.
      */
-    public static Decision select(ResourceLocation original, SoundConfig config,
-                                  boolean blocked, Predicate<ResourceLocation> available) {
+    public static Decision select(Identifier original, SoundConfig config,
+                                  boolean blocked, Predicate<Identifier> available) {
         Event event = forOriginal(original);
         if (event == null || !config.enabled) return keep(original);
         SoundConfig.Replacement settings = event.settings(config);
@@ -61,14 +61,14 @@ public final class WeatherSoundPolicy {
         return new Decision(volume > 0 ? Action.REPLACE : Action.MUTE, event.replacement(), volume);
     }
 
-    private static Event forOriginal(ResourceLocation original) {
+    private static Event forOriginal(Identifier original) {
         for (Event event : Event.values()) {
             if (event.original().equals(original)) return event;
         }
         return null;
     }
 
-    private static Decision keep(ResourceLocation original) {
+    private static Decision keep(Identifier original) {
         return new Decision(Action.KEEP_ORIGINAL, original, 1.0);
     }
 }

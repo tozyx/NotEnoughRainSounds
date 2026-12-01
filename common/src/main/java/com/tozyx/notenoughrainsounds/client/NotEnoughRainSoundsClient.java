@@ -10,6 +10,8 @@ import com.tozyx.notenoughrainsounds.client.weather.WeatherPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.sounds.SoundEngine.PlayResult;
+import org.jspecify.annotations.Nullable;
 
 /** Shared client lifecycle; loader modules supply only their configuration directory. */
 public final class NotEnoughRainSoundsClient {
@@ -53,8 +55,8 @@ public final class NotEnoughRainSoundsClient {
         return config != null && config.current().enabled && config.current().smoothPause;
     }
 
-    public static boolean replaceWeatherSound(SoundInstance sound) {
-        return config != null && WEATHER.replace(Minecraft.getInstance(), config.current(), sound);
+    public static @Nullable PlayResult replaceWeatherSound(SoundInstance sound) {
+        return config == null ? null : WEATHER.replace(Minecraft.getInstance(), config.current(), sound);
     }
 
     public static void tick(Minecraft minecraft) {
@@ -66,7 +68,7 @@ public final class NotEnoughRainSoundsClient {
             return;
         }
         if (minecraft.isPaused()) return;
-        var listener = minecraft.gameRenderer.getMainCamera().getPosition();
+        var listener = minecraft.gameRenderer.mainCamera().position();
         RAIN.tick(minecraft.level, listener);
         PLAYER.tick(minecraft, RAIN, config.current(), listener);
     }

@@ -16,15 +16,16 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.sounds.SoundEngine.PlayResult;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /** Maintains positional material emitters; background rain is managed by WeatherPlayer. */
 public final class RainPlayer {
-    private final Map<ResourceLocation, OptionalDouble> durations = new HashMap<>();
+    private final Map<Identifier, OptionalDouble> durations = new HashMap<>();
     private final RainPlaybackPlan plan = new RainPlaybackPlan();
     private final List<Active> active = new ArrayList<>();
     private final RandomSource random = RandomSource.create();
@@ -115,13 +116,13 @@ public final class RainPlayer {
                     position.add(0, MaterialRainSound.SURFACE_OFFSET, 0), kind);
             MaterialRainSound instance = new MaterialRainSound(kind, gain, pitch, random, position, blocked);
             if (config.rainLowPass) instance.rainOcclusion().filterAt(config.materialCutoffHz);
-            if (instance.resolve(sounds) == null || instance.getSound() == SoundManager.EMPTY_SOUND
+            if (instance.getOrResolve(sounds) == null || instance.getSound() == SoundManager.EMPTY_SOUND
                     || instance.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) continue;
             OptionalDouble seconds = durations.computeIfAbsent(instance.getSound().getPath(),
                     key -> duration(minecraft, key));
             float layerGain = kind == RainSound.PLANT_DRIP ? 1 : layerGain(seconds, instance.getPitch());
             instance.gain(gain * layerGain);
-            sounds.play(instance);
+            if (sounds.play(instance) == PlayResult.NOT_STARTED) continue;
             active.add(new Active(request.group(), fresh, instance, tick, layerGain));
             if (config.rain.debugLogging) {
                 NotEnoughRainSounds.LOGGER.info("Rain play: event={}, position={}, gain={}, active={}",
@@ -136,7 +137,7 @@ public final class RainPlayer {
         return (float) Math.clamp(Math.sqrt(1.6 / Math.max(.1, duration)), .25, 1);
     }
 
-    private static OptionalDouble duration(Minecraft minecraft, ResourceLocation path) {
+    private static OptionalDouble duration(Minecraft minecraft, Identifier path) {
         try {
             var resource = minecraft.getResourceManager().getResource(path);
             if (resource.isPresent()) {

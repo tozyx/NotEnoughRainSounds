@@ -5,9 +5,11 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagLoader;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -18,6 +20,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MaterialResolverTest {
+
+    private static Block unaffectedCopperBlock() {
+        return Blocks.COPPER_BLOCK.weathering().unaffected();
+    }
     @BeforeAll static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -25,7 +31,7 @@ class MaterialResolverTest {
 
     @Test void recognizesMetalAndDistinctPlantAndWaterSurfaces() {
         MaterialResolver resolver = new MaterialResolver(new SoundConfig().rain);
-        assertEquals(RainMaterial.METAL, resolver.resolve(Blocks.COPPER_BLOCK.defaultBlockState(), false).material());
+        assertEquals(RainMaterial.METAL, resolver.resolve(unaffectedCopperBlock().defaultBlockState(), false).material());
         for (Block block : List.of(Blocks.BIG_DRIPLEAF, Blocks.SMALL_DRIPLEAF)) {
             var state = block.defaultBlockState();
             var plant = resolver.resolve(state, false);
@@ -52,9 +58,11 @@ class MaterialResolverTest {
             assertEquals(RainSound.BAMBOO, RainSound.forMaterial(match.material()), block.toString());
             assertTrue(match.enhanced());
         }
-        for (var type : net.minecraft.world.entity.vehicle.Boat.Type.values()) {
-            var expected = type == net.minecraft.world.entity.vehicle.Boat.Type.BAMBOO ? RainMaterial.BAMBOO : RainMaterial.WOOD;
-            assertEquals(expected, BoatRainSampler.hullMaterial(type).material());
+        for (var type : List.of(EntityTypes.BAMBOO_RAFT, EntityTypes.BAMBOO_CHEST_RAFT)) {
+            assertEquals(RainMaterial.BAMBOO, BoatRainSampler.hullMaterial(type).material());
+        }
+        for (var type : List.of(EntityTypes.OAK_BOAT, EntityTypes.OAK_CHEST_BOAT)) {
+            assertEquals(RainMaterial.WOOD, BoatRainSampler.hullMaterial(type).material());
         }
     }
 
@@ -64,14 +72,14 @@ class MaterialResolverTest {
         assertEquals(RainMaterial.GROUND, resolver.resolve(Blocks.DIRT.defaultBlockState(), false).material());
         assertEquals(RainMaterial.GRANULAR, resolver.resolve(Blocks.GRAVEL.defaultBlockState(), false).material());
         assertEquals(RainMaterial.CERAMIC,
-                resolver.resolve(Blocks.WHITE_GLAZED_TERRACOTTA.defaultBlockState(), false).material());
+                resolver.resolve(Blocks.GLAZED_TERRACOTTA.white().defaultBlockState(), false).material());
     }
 
     @Test void exclusionAndDisabledCategoryDoNotReclassify() {
         SoundConfig config = new SoundConfig();
         config.rain.materials.get("metal").exclude.add("minecraft:copper_block");
         MaterialResolver resolver = new MaterialResolver(config.rain);
-        var match = resolver.resolve(Blocks.COPPER_BLOCK.defaultBlockState(), false);
+        var match = resolver.resolve(unaffectedCopperBlock().defaultBlockState(), false);
         assertEquals(RainMaterial.METAL, match.material());
         assertFalse(match.enhanced());
         config.rain.materials.get("wood").enabled = false;
@@ -87,19 +95,20 @@ class MaterialResolverTest {
         override.material = "glass";
         config.rain.overrides.add(override);
         MaterialResolver resolver = new MaterialResolver(config.rain);
-        assertEquals(RainMaterial.GLASS, resolver.resolve(Blocks.COPPER_BLOCK.defaultBlockState(), false).material());
+        assertEquals(RainMaterial.GLASS, resolver.resolve(unaffectedCopperBlock().defaultBlockState(), false).material());
         var magma = resolver.resolve(Blocks.MAGMA_BLOCK.defaultBlockState(), false);
         assertEquals(RainMaterial.VANILLA, magma.material());
         assertFalse(magma.enhanced());
     }
 
     @Test void syncedTagSelectorsWorkAndExactOverridePrecedesTag() {
-        TagKey<Block> tag = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("test", "roofs"));
-        BuiltInRegistries.BLOCK.bindTags(Map.of(tag, List.<Holder<Block>>of(Blocks.COPPER_BLOCK.builtInRegistryHolder())));
+        TagKey<Block> tag = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("test", "roofs"));
+        BuiltInRegistries.BLOCK.prepareTagReload(new TagLoader.LoadResult<>(Registries.BLOCK,
+                Map.of(tag, List.<Holder<Block>>of(unaffectedCopperBlock().builtInRegistryHolder())))).apply();
         try {
             SoundConfig config = new SoundConfig();
             config.rain.materials.get("metal").exclude.add("#test:roofs");
-            assertFalse(new MaterialResolver(config.rain).resolve(Blocks.COPPER_BLOCK.defaultBlockState(), false).enhanced());
+            assertFalse(new MaterialResolver(config.rain).resolve(unaffectedCopperBlock().defaultBlockState(), false).enhanced());
             SoundConfig.Override tagRule = new SoundConfig.Override();
             tagRule.match = "#test:roofs";
             tagRule.material = "wood";
@@ -109,9 +118,9 @@ class MaterialResolverTest {
             exactRule.material = "glass";
             config.rain.overrides.add(exactRule);
             assertEquals(RainMaterial.GLASS,
-                    new MaterialResolver(config.rain).resolve(Blocks.COPPER_BLOCK.defaultBlockState(), false).material());
+                    new MaterialResolver(config.rain).resolve(unaffectedCopperBlock().defaultBlockState(), false).material());
         } finally {
-            BuiltInRegistries.BLOCK.bindTags(Map.of());
+            BuiltInRegistries.BLOCK.prepareTagReload(new TagLoader.LoadResult<>(Registries.BLOCK, Map.of())).apply();
         }
     }
 }

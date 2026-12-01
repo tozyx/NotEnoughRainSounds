@@ -2,7 +2,7 @@ package com.tozyx.notenoughrainsounds.client.weather;
 
 import com.tozyx.notenoughrainsounds.client.config.SoundConfig;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import static com.tozyx.notenoughrainsounds.client.weather.WeatherSoundPolicy.Action.*;
 import static com.tozyx.notenoughrainsounds.client.weather.WeatherSoundPolicy.Event.*;
@@ -88,9 +88,9 @@ class WeatherSoundPolicyTest {
 
     @Test void unrelatedAndReplacementEventsPassThroughUnchanged() {
         SoundConfig config = new SoundConfig();
-        for (var id : List.of(ResourceLocation.parse("minecraft:entity.lightning_bolt.impact"),
-                ResourceLocation.parse("othermod:weather.rain"), ResourceLocation.parse("minecraft:weather.rain.extra"),
-                ResourceLocation.parse("minecraft:ambient.cave"), RAIN.replacement(), THUNDER.replacement())) {
+        for (var id : List.of(Identifier.parse("minecraft:entity.lightning_bolt.impact"),
+                Identifier.parse("othermod:weather.rain"), Identifier.parse("minecraft:weather.rain.extra"),
+                Identifier.parse("minecraft:ambient.cave"), RAIN.replacement(), THUNDER.replacement())) {
             var result = WeatherSoundPolicy.select(id, config, false, ignored -> {
                 fail("Unrelated sounds must not enter the weather resource lookup");
                 return false;

@@ -2,7 +2,7 @@ package com.tozyx.notenoughrainsounds.client.rain;
 
 import com.tozyx.notenoughrainsounds.NotEnoughRainSounds;
 import com.tozyx.notenoughrainsounds.client.config.SoundConfig;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Stable event names; absent resource definitions leave vanilla audio intact. */
 public enum RainSound {
@@ -22,14 +22,14 @@ public enum RainSound {
 
     public static final int ATTENUATION_DISTANCE = 16;
     private final RainMaterial material;
-    private final ResourceLocation id;
+    private final Identifier id;
 
     RainSound(RainMaterial material, String name) {
         this.material = material;
         id = NotEnoughRainSounds.id("rain." + name);
     }
 
-    public ResourceLocation id() {
+    public Identifier id() {
         return id;
     }
 

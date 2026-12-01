@@ -1,8 +1,8 @@
 plugins {
     id 'base'
-    id 'dev.architectury.loom' version '1.13.469' apply false
-    id 'architectury-plugin' version '3.4.164'
-    id 'com.gradleup.shadow' version '8.3.11' apply false
+    id 'dev.architectury.loom-no-remap' version '1.17.493' apply false
+    id 'architectury-plugin' version '3.5.170'
+    id 'com.gradleup.shadow' version '9.3.2' apply false
 }
 
 architectury {
@@ -15,7 +15,7 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'dev.architectury.loom'
+    apply plugin: 'dev.architectury.loom-no-remap'
     apply plugin: 'architectury-plugin'
     apply from: rootProject.file('gradle/scripts/java.gradle')
 
@@ -25,7 +25,6 @@ subprojects {
 
     dependencies {
         minecraft "net.minecraft:minecraft:${rootProject.minecraft_version}"
-        mappings loom.officialMojangMappings()
     }
 }
 

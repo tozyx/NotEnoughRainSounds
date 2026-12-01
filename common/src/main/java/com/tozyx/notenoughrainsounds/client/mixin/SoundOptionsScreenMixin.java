@@ -22,7 +22,7 @@ public abstract class SoundOptionsScreenMixin extends OptionsSubScreen {
     private void notenoughrainsounds$addSettings(CallbackInfo callback) {
         list.addSmall(Button.builder(Component.translatable("notenoughrainsounds.config.title"), button -> {
             list.applyUnsavedChanges();
-            minecraft.setScreen(new SoundConfigScreen((Screen) (Object) this));
+            minecraft.gui.setScreen(new SoundConfigScreen((Screen) (Object) this));
         }).width(150).build(), null);
     }
 }

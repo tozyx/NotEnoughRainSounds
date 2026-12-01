@@ -1,5 +1,3 @@
-modLoader = "javafml"
-loaderVersion = "[4,)"
 license = "GPL-3.0-only"
 issueTrackerURL = "https://github.com/tozyx/NotEnoughRainSounds/issues"
 

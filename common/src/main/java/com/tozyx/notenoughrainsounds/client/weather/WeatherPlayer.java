@@ -7,10 +7,12 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEngine.PlayResult;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Owns only replacement weather sounds. The sound-engine hook executes after native delay scheduling. */
 public final class WeatherPlayer {
@@ -37,7 +39,7 @@ public final class WeatherPlayer {
     }
 
     private void updateWorld(Minecraft minecraft) {
-        Vec3 listener = minecraft.gameRenderer.getMainCamera().getPosition();
+        Vec3 listener = minecraft.gameRenderer.mainCamera().position();
         if (level != minecraft.level || previousListener != null && previousListener.distanceToSqr(listener) > 64 * 64) {
             clear(minecraft.getSoundManager());
             level = minecraft.level;
@@ -84,14 +86,14 @@ public final class WeatherPlayer {
         // Background starts only in replace(), from a genuine native weather.rain / rain.above request.
     }
 
-    /** Return true only when this instance has been replaced or deliberately muted. */
-    public boolean replace(Minecraft minecraft, SoundConfig config, SoundInstance original) {
-        if (minecraft.level == null || minecraft.player == null || original.getSource() != SoundSource.WEATHER) return false;
+    /** A null result leaves the original request in the sound engine. */
+    public @Nullable PlayResult replace(Minecraft minecraft, SoundConfig config, SoundInstance original) {
+        if (minecraft.level == null || minecraft.player == null || original.getSource() != SoundSource.WEATHER) return null;
         SoundManager sounds = minecraft.getSoundManager();
-        ResourceLocation request = original.getLocation();
+        Identifier request = original.getIdentifier();
         boolean rainRequest = request.equals(WeatherSoundPolicy.Event.RAIN.original())
                 || request.equals(WeatherSoundPolicy.Event.RAIN_ABOVE.original());
-        Vec3 listener = minecraft.gameRenderer.getMainCamera().getPosition();
+        Vec3 listener = minecraft.gameRenderer.mainCamera().position();
         boolean blockedRain = false;
         if (rainRequest && config.enabled && config.weather.rain.enabled && SoundOcclusion.spatial(original)) {
             var shelter = SoundOcclusion.rainShelter(minecraft.level, listener);
@@ -104,9 +106,9 @@ public final class WeatherPlayer {
             }
         }
         var decision = WeatherSoundPolicy.select(request, config, blockedRain, id -> available(sounds, id));
-        if (decision.action() == WeatherSoundPolicy.Action.KEEP_ORIGINAL) return false;
-        if (decision.action() == WeatherSoundPolicy.Action.MUTE) return true;
-        if (!original.canPlaySound()) return true;
+        if (decision.action() == WeatherSoundPolicy.Action.KEEP_ORIGINAL) return null;
+        if (decision.action() == WeatherSoundPolicy.Action.MUTE) return PlayResult.NOT_STARTED;
+        if (!original.canPlaySound()) return PlayResult.NOT_STARTED;
         updateWorld(minecraft);
         if (rainRequest) {
             BackgroundRainSound sound;
@@ -116,23 +118,23 @@ public final class WeatherPlayer {
             } else {
                 sound = new BackgroundRainSound(original, decision.event(), decision.volumeMultiplier());
             }
-            if (sound.resolve(sounds) == null || sound.getSound() == SoundManager.EMPTY_SOUND
-                    || sound.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) return false;
+            if (sound.getOrResolve(sounds) == null || sound.getSound() == SoundManager.EMPTY_SOUND
+                    || sound.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) return null;
             // Guard command/mod-driven floods without stopping older native-triggered recordings.
-            if (rain.size() >= 64) return true;
-            sounds.play(sound);
-            rain.add(new Rain(sound, ticks));
-            return true;
+            if (rain.size() >= 64) return PlayResult.NOT_STARTED;
+            PlayResult result = sounds.play(sound);
+            if (result != PlayResult.NOT_STARTED) rain.add(new Rain(sound, ticks));
+            return result;
         }
         // Let long tails finish. A full budget consumes the request without starting a vanilla fallback.
-        if (!config.weather.thunder.hasRoom(thunder.size())) return true;
+        if (!config.weather.thunder.hasRoom(thunder.size())) return PlayResult.NOT_STARTED;
         // Resolve native range and gain once, at the already-scheduled native playback time.
-        if (original.resolve(sounds) == null || original.getSound() == SoundManager.EMPTY_SOUND
-                || original.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) return false;
+        if (original.getOrResolve(sounds) == null || original.getSound() == SoundManager.EMPTY_SOUND
+                || original.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) return null;
         Vec3 source = new Vec3(original.getX(), original.getY(), original.getZ());
         double distance = original.isRelative() ? 0 : previousListener.distanceToSqr(source);
-        ResourceLocation profile = ThunderSound.profile(distance);
-        ResourceLocation event = available(sounds, profile) ? profile : decision.event();
+        Identifier profile = ThunderSound.profile(distance);
+        Identifier event = available(sounds, profile) ? profile : decision.event();
         boolean blocked = SoundOcclusion.spatial(original)
                 && SoundOcclusion.blockedNearby(level, previousListener, source.add(0, .05, 0));
         ThunderSound sound = new ThunderSound(original, event, decision.volumeMultiplier(), blocked);
@@ -140,15 +142,16 @@ public final class WeatherPlayer {
         Thunder voice = new Thunder(sound, ticks);
         thunder.add(voice);
         try {
-            sounds.play(sound);
+            PlayResult result = sounds.play(sound);
+            if (result == PlayResult.NOT_STARTED) thunder.remove(voice);
+            return result;
         } catch (RuntimeException | Error failure) {
             thunder.remove(voice);
             throw failure;
         }
-        return true;
     }
 
-    public static boolean available(SoundManager sounds, ResourceLocation id) {
+    public static boolean available(SoundManager sounds, Identifier id) {
         var event = sounds.getSoundEvent(id);
         return event != null && event.getWeight() > 0;
     }

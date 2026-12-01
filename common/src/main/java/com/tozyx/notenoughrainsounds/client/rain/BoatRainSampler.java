@@ -10,7 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -22,12 +24,12 @@ final class BoatRainSampler {
     private static final MaterialResolver.Match WOOD = new MaterialResolver.Match(RainMaterial.WOOD, true, false);
     private static final MaterialResolver.Match BAMBOO = new MaterialResolver.Match(RainMaterial.BAMBOO, true, false);
 
-    static MaterialResolver.Match hullMaterial(Boat.Type type) {
-        return type == Boat.Type.BAMBOO ? BAMBOO : WOOD;
+    static MaterialResolver.Match hullMaterial(EntityType<?> type) {
+        return type == EntityTypes.BAMBOO_RAFT || type == EntityTypes.BAMBOO_CHEST_RAFT ? BAMBOO : WOOD;
     }
 
-    private static boolean audible(Boat boat, Set<RainSound> available) {
-        return available.contains(RainSound.forMaterial(hullMaterial(boat.getVariant()).material()));
+    private static boolean audible(AbstractBoat boat, Set<RainSound> available) {
+        return available.contains(RainSound.forMaterial(hullMaterial(boat.getType()).material()));
     }
 
     private List<RainSurface> candidates = List.of();
@@ -46,14 +48,14 @@ final class BoatRainSampler {
         nextScan = tick + SCAN_INTERVAL_TICKS;
         previousVehicle = vehicle;
         var found = new ArrayList<RainSurface>(MAX_BOATS);
-        if (vehicle instanceof Boat boat && audible(boat, available)) {
+        if (vehicle instanceof AbstractBoat boat && audible(boat, available)) {
             RainSurface ridden = inspect(world, listener, boat, true, settings, tick);
             if (ridden != null) found.add(ridden);
         }
         int radius = Math.min(settings.radius, RainSound.ATTENUATION_DISTANCE);
         int height = Math.min(settings.verticalRange, RainSound.ATTENUATION_DISTANCE);
         AABB area = AABB.ofSize(listener, radius * 2, height * 2, radius * 2);
-        world.getEntitiesOfClass(Boat.class, area, boat -> boat != vehicle && boat.isAlive() && audible(boat, available)).stream()
+        world.getEntitiesOfClass(AbstractBoat.class, area, boat -> boat != vehicle && boat.isAlive() && audible(boat, available)).stream()
                 .sorted(Comparator.comparingDouble(boat -> boat.distanceToSqr(listener)))
                 .limit(MAX_BOATS - found.size())
                 .map(boat -> inspect(world, listener, boat, false, settings, tick))
@@ -63,7 +65,7 @@ final class BoatRainSampler {
         return candidates;
     }
 
-    static RainSurface inspect(ClientLevel world, Vec3 listener, Boat boat, boolean ridden, SoundConfig.Rain settings,
+    static RainSurface inspect(ClientLevel world, Vec3 listener, AbstractBoat boat, boolean ridden, SoundConfig.Rain settings,
             long tick) {
         if (!boat.isAlive() || boat.isUnderWater()) return null;
         Vec3 hull = new Vec3(boat.getX(), boat.getBoundingBox().maxY, boat.getZ());
@@ -86,6 +88,6 @@ final class BoatRainSampler {
             if (cell.getY() + top >= hull.y) return null;
         }
         if (!world.isRainingAt(cell.atY(Math.max(cell.getY(), roof)))) return null;
-        return new RainSurface(cell, hull, hullMaterial(boat.getVariant()), tick, boat.getId(), ridden);
+        return new RainSurface(cell, hull, hullMaterial(boat.getType()), tick, boat.getId(), ridden);
     }
 }

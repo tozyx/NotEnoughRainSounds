@@ -18,16 +18,16 @@ repositories {
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
-    shadowCommon(project(path: ':common', configuration: 'transformProductionFabric')) { transitive = false }
+    implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    common(project(':common')) { transitive = false }
+    shadowCommon(project(path: ':common', configuration: 'runtimeElements')) { transitive = false }
 
     // Optional settings entrypoint API only; never bundled or required at runtime.
-    modCompileOnly('com.terraformersmc:modmenu:11.0.3') { transitive = false }
+    compileOnly('com.terraformersmc:modmenu:21.0.0') { transitive = false }
 
     // Local development runtime only: no publication or jar inclusion.
     if (rootProject.enable_dev_mods.toBoolean()) {
-        modLocalRuntime 'com.terraformersmc:modmenu:11.0.3'
-        modLocalRuntime 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
+        localRuntime 'com.terraformersmc:modmenu:21.0.0'
+        localRuntime 'net.fabricmc.fabric-api:fabric-api:0.160.5+26.3'
     }
 }

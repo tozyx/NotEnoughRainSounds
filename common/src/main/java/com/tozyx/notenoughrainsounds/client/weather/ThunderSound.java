@@ -6,7 +6,7 @@ import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -22,7 +22,7 @@ final class ThunderSound extends AbstractTickableSoundInstance {
     private float resourceVolume = 1;
     private float resourcePitch = 1;
 
-    ThunderSound(SoundInstance original, ResourceLocation event, double gain, boolean blocked) {
+    ThunderSound(SoundInstance original, Identifier event, double gain, boolean blocked) {
         super(SoundEvent.createVariableRangeEvent(event), SoundSource.WEATHER, RandomSource.create());
         nativeRange = range(original.getVolume(), original.getSound().getAttenuationDistance());
         dryGain = gain(original.getVolume(), gain);
@@ -51,9 +51,9 @@ final class ThunderSound extends AbstractTickableSoundInstance {
     @Override public float getPitch() { return pitch * resourcePitch; }
 
     @Override
-    public WeighedSoundEvents resolve(SoundManager manager) {
+    public WeighedSoundEvents getOrResolve(SoundManager manager) {
         if (resolved) return event;
-        event = super.resolve(manager);
+        event = super.getOrResolve(manager);
         resolved = true;
         if (event != null && sound != SoundManager.EMPTY_SOUND && sound != SoundManager.INTENTIONALLY_EMPTY_SOUND) {
             resourceVolume = sound.getVolume().sample(random);
@@ -64,7 +64,7 @@ final class ThunderSound extends AbstractTickableSoundInstance {
         return event;
     }
 
-    static ResourceLocation profile(double distanceSquared) {
+    static Identifier profile(double distanceSquared) {
         String band = distanceSquared < 64 * 64 ? "close" : distanceSquared < 160 * 160 ? "medium" : "far";
         return NotEnoughRainSounds.id("weather.thunder." + band);
     }

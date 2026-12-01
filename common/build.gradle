@@ -2,9 +2,13 @@ architectury {
     common(rootProject.enabled_platforms.split(','))
 }
 
+configurations {
+    testCompileOnly.extendsFrom compileOnly
+}
+
 dependencies {
     // Supplies Mixin and environment annotations; shared code must not use Loader APIs.
-    modCompileOnly "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    compileOnly "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

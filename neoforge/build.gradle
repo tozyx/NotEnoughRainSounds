@@ -27,14 +27,12 @@ repositories {
 
 dependencies {
     neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
-    shadowCommon(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
+    common(project(':common')) { transitive = false }
+    shadowCommon(project(path: ':common', configuration: 'runtimeElements')) { transitive = false }
 
     // Local development runtime only: https://modrinth.com/mod/better-modlist
     if (rootProject.enable_dev_mods.toBoolean()) {
-        // Already uses Mojang names. Keep the original jar so its Jar-in-Jar
-        // metadata survives; Loom's mod remapping strips that metadata.
-        localRuntime('maven.modrinth:better-modlist:21.1.4') {
+        localRuntime('maven.modrinth:better-modlist:26.3.0') {
             transitive = false
         }
     }

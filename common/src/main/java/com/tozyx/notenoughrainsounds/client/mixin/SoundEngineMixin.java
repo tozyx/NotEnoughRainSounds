@@ -13,7 +13,7 @@ import net.minecraft.client.sounds.SoundEngine;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SoundEngine.class)
 public abstract class SoundEngineMixin {
@@ -32,7 +32,8 @@ public abstract class SoundEngineMixin {
     }
 
     @Inject(method = "play", at = @At("HEAD"), cancellable = true)
-    private void notenoughrainsounds$weather(SoundInstance sound, CallbackInfo callback) {
-        if (NotEnoughRainSoundsClient.replaceWeatherSound(sound)) callback.cancel();
+    private void notenoughrainsounds$weather(SoundInstance sound, CallbackInfoReturnable<SoundEngine.PlayResult> callback) {
+        SoundEngine.PlayResult result = NotEnoughRainSoundsClient.replaceWeatherSound(sound);
+        if (result != null) callback.setReturnValue(result);
     }
 }

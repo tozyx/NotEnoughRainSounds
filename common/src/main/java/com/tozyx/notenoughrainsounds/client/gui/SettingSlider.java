@@ -1,8 +1,10 @@
 package com.tozyx.notenoughrainsounds.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 /** Quantized vanilla slider; arrow keys offer precise one-step adjustments. */
@@ -42,14 +44,16 @@ final class SettingSlider extends AbstractSliderButton {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 263 || keyCode == 262) {
-            double next = Math.clamp(settingValue() + (keyCode == 263 ? -step : step), minimum, maximum);
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.input();
+        if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT) {
+            double next = Math.clamp(settingValue() + (key == InputConstants.KEY_LEFT ? -step : step),
+                    minimum, maximum);
             value = (next - minimum) / (maximum - minimum);
             applyValue();
             updateMessage();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 }

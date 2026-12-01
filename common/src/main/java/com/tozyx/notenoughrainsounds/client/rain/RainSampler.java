@@ -11,10 +11,10 @@ import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /** Budgeted surface detection; playback reuses this query to reject stale samples. */
 public final class RainSampler {
@@ -121,7 +121,7 @@ public final class RainSampler {
             return null;
         }
         if (cached.onBoat()) {
-            if (!settings.boatImpacts || !(world.getEntity(cached.boatId()) instanceof Boat boat)) {
+            if (!settings.boatImpacts || !(world.getEntity(cached.boatId()) instanceof AbstractBoat boat)) {
                 return null;
             }
             return BoatRainSampler.inspect(world, listener, boat, cached.riddenBoat(), settings, ticks);
@@ -132,17 +132,17 @@ public final class RainSampler {
     }
 
     private static void showMarker(ClientLevel world, RainSurface surface) {
-        Vector3f color = switch (surface.match().material()) {
-            case WOOD -> new Vector3f(0.7F, 0.4F, 0.15F);
-            case BAMBOO -> new Vector3f(0.65F, 0.85F, 0.25F);
-            case METAL -> new Vector3f(1.0F, 0.75F, 0.1F);
-            case GLASS -> new Vector3f(0.4F, 1.0F, 1.0F);
-            case FOLIAGE -> new Vector3f(0.2F, 1.0F, 0.2F);
-            case WATER -> new Vector3f(0.2F, 0.4F, 1.0F);
-            default -> new Vector3f(0.9F, 0.9F, 0.9F);
+        int color = switch (surface.match().material()) {
+            case WOOD -> ARGB.colorFromFloat(1, 0.7F, 0.4F, 0.15F);
+            case BAMBOO -> ARGB.colorFromFloat(1, 0.65F, 0.85F, 0.25F);
+            case METAL -> ARGB.colorFromFloat(1, 1.0F, 0.75F, 0.1F);
+            case GLASS -> ARGB.colorFromFloat(1, 0.4F, 1.0F, 1.0F);
+            case FOLIAGE -> ARGB.colorFromFloat(1, 0.2F, 1.0F, 0.2F);
+            case WATER -> ARGB.colorFromFloat(1, 0.2F, 0.4F, 1.0F);
+            default -> ARGB.colorFromFloat(1, 0.9F, 0.9F, 0.9F);
         };
         if (!surface.match().enhanced()) {
-            color.set(1.0F, 0.1F, 0.1F);
+            color = ARGB.colorFromFloat(1, 1.0F, 0.1F, 0.1F);
         }
         Vec3 point = surface.position();
         world.addParticle(new DustParticleOptions(color, 0.8F), point.x, point.y + 0.1, point.z, 0, 0, 0);

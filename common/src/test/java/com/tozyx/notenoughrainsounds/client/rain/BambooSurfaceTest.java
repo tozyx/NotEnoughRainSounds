@@ -54,6 +54,6 @@ class BambooSurfaceTest {
         @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
         @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
         @Override public int getHeight() { return 384; }
-        @Override public int getMinBuildHeight() { return -64; }
+        @Override public int getMinY() { return -64; }
     }
 }
