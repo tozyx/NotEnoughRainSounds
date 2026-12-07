@@ -2,7 +2,6 @@ package com.tozyx.notenoughrainsounds.client.rain;
 
 import com.tozyx.notenoughrainsounds.client.config.SoundConfig;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -103,8 +102,9 @@ class MaterialResolverTest {
 
     @Test void syncedTagSelectorsWorkAndExactOverridePrecedesTag() {
         TagKey<Block> tag = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("test", "roofs"));
+        var copper = BuiltInRegistries.BLOCK.wrapAsHolder(unaffectedCopperBlock());
         BuiltInRegistries.BLOCK.prepareTagReload(new TagLoader.LoadResult<>(Registries.BLOCK,
-                Map.of(tag, List.<Holder<Block>>of(unaffectedCopperBlock().builtInRegistryHolder())))).apply();
+                Map.of(tag, List.of(copper)))).apply();
         try {
             SoundConfig config = new SoundConfig();
             config.rain.materials.get("metal").exclude.add("#test:roofs");

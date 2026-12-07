@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
@@ -81,8 +82,11 @@ public final class RainSampler {
         long currentTick = ticks++;
         long batchesPerScan = (plan.size() + settings.scanBudget - 1) / settings.scanBudget;
         long maxSampleAge = Math.max(40L, 2L * batchesPerScan * settings.scanIntervalTicks);
-        surfaces.values().removeIf(surface -> currentTick - surface.checkedAt() > maxSampleAge
-                || !blocks.isWithinRange(surface, listener) || !world.hasChunkAt(surface.block()));
+        surfaces.values().removeIf(surface -> {
+            BlockPos block = surface.block();
+            return currentTick - surface.checkedAt() > maxSampleAge || !blocks.isWithinRange(surface, listener)
+                    || !world.hasChunk(SectionPos.blockToSectionCoord(block.getX()), SectionPos.blockToSectionCoord(block.getZ()));
+        });
 
         if (currentTick % settings.scanIntervalTicks == 0) {
             scanColumns(world, listener, center, currentTick);

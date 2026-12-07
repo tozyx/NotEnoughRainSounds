@@ -1,13 +1,13 @@
 package com.tozyx.notenoughrainsounds.client.rain;
 
 import com.tozyx.notenoughrainsounds.client.config.SoundConfig;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
+
+import java.util.*;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -59,7 +59,7 @@ final class BoatRainSampler {
                 .sorted(Comparator.comparingDouble(boat -> boat.distanceToSqr(listener)))
                 .limit(MAX_BOATS - found.size())
                 .map(boat -> inspect(world, listener, boat, false, settings, tick))
-                .filter(surface -> surface != null)
+                .filter(Objects::nonNull)
                 .forEach(found::add);
         candidates = found;
         return candidates;
@@ -75,7 +75,8 @@ final class BoatRainSampler {
                 || Math.abs(hull.y - listener.y) > settings.verticalRange) return null;
 
         BlockPos cell = BlockPos.containing(hull);
-        if (!world.hasChunkAt(cell) || world.isOutsideBuildHeight(cell)) return null;
+        if (!world.hasChunk(SectionPos.blockToSectionCoord(cell.getX()), SectionPos.blockToSectionCoord(cell.getZ()))
+                || world.isOutsideBuildHeight(cell)) return null;
         int roof = world.getHeight(Heightmap.Types.MOTION_BLOCKING, cell.getX(), cell.getZ());
         if (roof > cell.getY() + 1) return null;
 

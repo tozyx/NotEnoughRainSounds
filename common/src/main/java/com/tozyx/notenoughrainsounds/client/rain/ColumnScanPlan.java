@@ -24,7 +24,7 @@ public final class ColumnScanPlan {
 
     public List<Offset> next(int budget) {
         List<Offset> batch = new ArrayList<>();
-        for (int index = 0; index < Math.min(Math.max(0, budget), offsets.size()); index++) {
+        for (int index = 0; index < Math.clamp(budget, 0, offsets.size()); index++) {
             batch.add(offsets.get(cursor));
             cursor = (cursor + 1) % offsets.size();
         }
