@@ -46,6 +46,17 @@ class MaterialResolverTest {
         assertFalse(water.plantDrips());
     }
 
+    @Test void reclassifiedVanillaBlocksKeepMetalRain() {
+        var resolver = new MaterialResolver(new SoundConfig().rain);
+        for (Block block : List.of(Blocks.IRON_BLOCK, Blocks.IRON_BARS, Blocks.IRON_DOOR,
+                Blocks.IRON_TRAPDOOR, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Blocks.SPAWNER)) {
+            var match = resolver.resolve(block.defaultBlockState(), false);
+            assertEquals(RainMaterial.METAL, match.material(), block.toString());
+            assertTrue(match.enhanced());
+            assertEquals(RainSound.METAL, RainSound.forMaterial(match.material()));
+        }
+    }
+
     @Test void bambooSurfacesAndRaftsHaveTheirOwnMaterial() {
         var config = new SoundConfig();
         config.rain.materials.get("wood").enabled = false;

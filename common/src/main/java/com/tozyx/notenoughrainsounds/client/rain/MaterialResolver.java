@@ -71,9 +71,9 @@ public final class MaterialResolver {
                 || state.is(Blocks.DIRT_PATH) || state.is(Blocks.FARMLAND)) return RainMaterial.GROUND;
         if (is(sound, SoundType.WOOD, SoundType.NETHER_WOOD, SoundType.CHERRY_WOOD,
                 SoundType.STEM, SoundType.SCAFFOLDING, SoundType.CHISELED_BOOKSHELF)) return RainMaterial.WOOD;
-        if (is(sound, SoundType.METAL, SoundType.ANVIL, SoundType.COPPER, SoundType.COPPER_BULB,
+        if (is(sound, SoundType.METAL, SoundType.IRON, SoundType.ANVIL, SoundType.COPPER, SoundType.COPPER_BULB,
                 SoundType.COPPER_GRATE, SoundType.NETHERITE_BLOCK, SoundType.CHAIN,
-                SoundType.LANTERN, SoundType.HEAVY_CORE)) return RainMaterial.METAL;
+                SoundType.LANTERN, SoundType.HEAVY_CORE, SoundType.SPAWNER)) return RainMaterial.METAL;
         if (is(sound, SoundType.GLASS, SoundType.AMETHYST, SoundType.AMETHYST_CLUSTER)) return RainMaterial.GLASS;
         if (is(sound, SoundType.BIG_DRIPLEAF, SoundType.SMALL_DRIPLEAF, SoundType.AZALEA_LEAVES,
                 SoundType.CHERRY_LEAVES, SoundType.LILY_PAD, SoundType.VINE)) return RainMaterial.FOLIAGE;
