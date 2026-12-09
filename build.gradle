@@ -7,6 +7,7 @@ plugins {
 
 architectury {
     minecraft = project.minecraft_version
+    compileOnly()
 }
 
 allprojects {
@@ -17,6 +18,7 @@ allprojects {
 subprojects {
     apply plugin: 'dev.architectury.loom-no-remap'
     apply plugin: 'architectury-plugin'
+    extensions.getByName('architectury').compileOnly()
     apply from: rootProject.file('gradle/scripts/java.gradle')
 
     base {

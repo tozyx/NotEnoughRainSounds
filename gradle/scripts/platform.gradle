@@ -9,9 +9,18 @@ configurations {
         canBeConsumed = false
     }
     compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    named("development${project.name == 'fabric' ? 'Fabric' : 'NeoForge'}") {
-        extendsFrom common
+}
+
+dependencies {
+    runtimeOnly rootProject.project(':common').sourceSets.main.output
+}
+
+loom {
+    mods {
+        maybeCreate('main').with {
+            sourceSet 'main'
+            sourceSet 'main', ':common'
+        }
     }
 }
 
