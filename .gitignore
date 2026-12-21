@@ -26,7 +26,7 @@ work/
 !/docs/logo.png
 !/docs/mod-icon.png
 !/docs/rain-audio-manifest.json
-!/docs/TODO.md
+/docs/TODO.md
 
 # Local audio-editor waveform caches.
 *.reapeaks
