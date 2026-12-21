@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 
 /** A shared settings screen built entirely from Minecraft's own widgets. */
 public final class SoundConfigScreen extends Screen {
-    private enum Page { GENERAL, WEATHER, MATERIALS, MATERIAL, ADVANCED, EXCLUSIONS, OVERRIDES }
+    private enum Page { GENERAL, WEATHER, FIREWORKS, MATERIALS, MATERIAL, ADVANCED, EXCLUSIONS, OVERRIDES }
 
     private final Screen parent;
     private SoundConfig draft = NotEnoughRainSoundsClient.configSnapshot();
@@ -44,17 +44,19 @@ public final class SoundConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        int tabWidth = Math.min(96, (width - 40) / 4);
-        int start = (width - tabWidth * 4 - 12) / 2;
+        int tabWidth = Math.min(96, (width - 56) / 5);
+        int start = (width - tabWidth * 5 - 16) / 2;
         tab("general", Page.GENERAL, start, tabWidth);
         tab("weather", Page.WEATHER, start + tabWidth + 4, tabWidth);
-        tab("materials", Page.MATERIALS, start + 2 * (tabWidth + 4), tabWidth);
-        tab("advanced", Page.ADVANCED, start + 3 * (tabWidth + 4), tabWidth);
+        tab("fireworks", Page.FIREWORKS, start + 2 * (tabWidth + 4), tabWidth);
+        tab("materials", Page.MATERIALS, start + 3 * (tabWidth + 4), tabWidth);
+        tab("advanced", Page.ADVANCED, start + 4 * (tabWidth + 4), tabWidth);
 
         settings = addRenderableWidget(new SettingsList(minecraft, width, Math.max(26, height - 134), 68));
         switch (page) {
             case GENERAL -> general();
             case WEATHER -> weather();
+            case FIREWORKS -> fireworks();
             case MATERIALS -> materials();
             case MATERIAL -> material();
             case ADVANCED -> advanced();
@@ -115,6 +117,24 @@ public final class SoundConfigScreen extends Screen {
         label.active = false;
         label.setTooltip(Tooltip.create(text("weather_assets_help")));
         settings.add(label);
+    }
+
+    private void fireworks() {
+        toggle("fireworks_enabled", draft.fireworks.enabled, value -> draft.fireworks.enabled = value);
+        percent("fireworks_volume", draft.fireworks.volume, value -> draft.fireworks.volume = value);
+        integer("fireworks_max_per_group", draft.fireworks.maxConcurrentPerGroup, 1, SoundConfig.Fireworks.MAX_PER_GROUP,
+                value -> draft.fireworks.maxConcurrentPerGroup = value);
+        integer("fireworks_far_distance", draft.fireworks.farDistance,
+                SoundConfig.Fireworks.MIN_FAR_DISTANCE, SoundConfig.Fireworks.MAX_FAR_DISTANCE,
+                value -> draft.fireworks.farDistance = value);
+        toggle("fireworks_launch", draft.fireworks.launch.enabled, value -> draft.fireworks.launch.enabled = value);
+        percent("fireworks_launch_volume", draft.fireworks.launch.volume, value -> draft.fireworks.launch.volume = value);
+        toggle("fireworks_blast", draft.fireworks.blast.enabled, value -> draft.fireworks.blast.enabled = value);
+        percent("fireworks_blast_volume", draft.fireworks.blast.volume, value -> draft.fireworks.blast.volume = value);
+        toggle("fireworks_large_blast", draft.fireworks.largeBlast.enabled, value -> draft.fireworks.largeBlast.enabled = value);
+        percent("fireworks_large_blast_volume", draft.fireworks.largeBlast.volume, value -> draft.fireworks.largeBlast.volume = value);
+        toggle("fireworks_twinkle", draft.fireworks.twinkle.enabled, value -> draft.fireworks.twinkle.enabled = value);
+        percent("fireworks_twinkle_volume", draft.fireworks.twinkle.volume, value -> draft.fireworks.twinkle.volume = value);
     }
 
     private void materials() {
@@ -328,7 +348,8 @@ public final class SoundConfigScreen extends Screen {
         };
         graphics.drawCenteredString(font, subtitle, width / 2, 54, 0xAAAAAA);
         Component message = status != null ? status
-                : text(page == Page.WEATHER ? "weather_setup_hint" : "weather_hint");
+                : text(page == Page.FIREWORKS ? "fireworks_hint"
+                        : page == Page.WEATHER ? "weather_setup_hint" : "weather_hint");
         int y = height - 61;
         for (var line : font.split(message, width - 24).stream().limit(2).toList()) {
             graphics.drawCenteredString(font, line, width / 2, y, status == null ? 0xAAAAAA : 0xFF7777);

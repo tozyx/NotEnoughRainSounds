@@ -1,0 +1,504 @@
+{
+  "source_collection": "User-selected AI recordings and two field recordings",
+  "format": "48 kHz mono Ogg Vorbis quality 6",
+  "processing": "Launch unchanged. Small blasts 02-05 use a smooth tail reduction after the direct attack, with stronger damping for 05 and 06. Their distant versions use the edited masters before final loudness matching. Twinkles use edited field and AI recordings with 145 Hz high-pass, fades, short diffuse tails on 03 and 04 and a 2950 Hz low-pass blend (83% wet) for distant playback. Each blast and twinkle is matched to its vanilla 1.21.1 event using gain and short look-ahead peak limiting. LUFS and true peaks measured after encoding.",
+  "excluded": [
+    "[ai]firework_fire1.wav"
+  ],
+  "files": [
+    {
+      "source": "[ai]firework_lunch1.wav",
+      "source_sha256": "0d0337d69e585e206bbc2cc7ff2223aca52d146c3acf952ce46f6fa361c51211",
+      "output": "launch_01.ogg",
+      "gain_db": 0.3,
+      "output_lufs": -27.7,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_lunch1.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small2.wav",
+      "source_sha256": "a193492f60c8066576f2bb5e358558db430c10d90c3a92a547923efdfa91ed92",
+      "output": "blast_01.ogg",
+      "gain_db": 0.4,
+      "output_lufs": -25.3,
+      "master_gain_db": 12.12,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.7,
+      "small_blast_edit": {
+        "filters": "highpass=f=60:p=2,equalizer=f=155:t=q:w=0.8:g=2.8",
+        "trim_ms": 40,
+        "duration_s": 1.2,
+        "fade_in_ms": 8,
+        "fade_out_ms": 420,
+        "reflections": "112-262 ms ramp to -4 dB and 46% 2400 Hz lowpass blend",
+        "decay_db_per_s_after_100ms": 9,
+        "extra_decay_db_per_s_after_500ms": 34
+      },
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small2.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small2.wav",
+      "source_sha256": "a193492f60c8066576f2bb5e358558db430c10d90c3a92a547923efdfa91ed92",
+      "output": "blast_far_01.ogg",
+      "derived_from": "blast_01.ogg",
+      "highpass_hz": 100,
+      "lowpass_hz": 6000,
+      "additional_gain_db": -6,
+      "output_lufs": -32.4,
+      "master_gain_db": 3.92,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -4.0,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small2.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small4.wav",
+      "source_sha256": "60b487e918ca8f7708a2a3f0d3255feab8787bbee59d472978fae4723acc08b3",
+      "output": "blast_02.ogg",
+      "gain_db": 1.8,
+      "output_lufs": -25.3,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 3207942147,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.54475,
+        "decay_db_per_second": 60.0,
+        "original_duration_seconds": 0.540562,
+        "duration_seconds": 1.085312,
+        "last_100ms_rms_dbfs": -86.3
+      },
+      "master_gain_db": 16.78,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.7,
+      "reflection_control": {
+        "onset_ms": 32,
+        "start_after_onset_ms": 72,
+        "ramp_ms": 92,
+        "attenuation_db": 6,
+        "lowpass_mix": 0.27,
+        "lowpass_hz": 2800,
+        "extra_decay_db_per_s_after_180ms": 8
+      },
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small4.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small4.wav",
+      "source_sha256": "60b487e918ca8f7708a2a3f0d3255feab8787bbee59d472978fae4723acc08b3",
+      "output": "blast_far_02.ogg",
+      "derived_from": "blast_02.ogg",
+      "highpass_hz": 72,
+      "lowpass_hz": 2250,
+      "output_lufs": -32.3,
+      "tail_inherited_from": "blast_02.ogg",
+      "master_gain_db": 1.08,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -2.4,
+      "lowpass_mix": 0.84,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small4.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small5.wav",
+      "source_sha256": "ce24c9459b76dd7151d4c7533b4a369bb157caae310973a02143dbec7abc1c21",
+      "output": "blast_03.ogg",
+      "gain_db": 3.0,
+      "output_lufs": -25.3,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 321832287,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.514271,
+        "decay_db_per_second": 60.0,
+        "original_duration_seconds": 0.6,
+        "duration_seconds": 1.114271,
+        "last_100ms_rms_dbfs": -94.0
+      },
+      "master_gain_db": 14.95,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.8,
+      "reflection_control": {
+        "onset_ms": 30,
+        "start_after_onset_ms": 62,
+        "ramp_ms": 76,
+        "attenuation_db": 9,
+        "lowpass_mix": 0.43,
+        "lowpass_hz": 2200,
+        "extra_decay_db_per_s_after_180ms": 12
+      },
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small5.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small5.wav",
+      "source_sha256": "ce24c9459b76dd7151d4c7533b4a369bb157caae310973a02143dbec7abc1c21",
+      "output": "blast_far_03.ogg",
+      "derived_from": "blast_03.ogg",
+      "highpass_hz": 72,
+      "lowpass_hz": 2250,
+      "output_lufs": -32.4,
+      "tail_inherited_from": "blast_03.ogg",
+      "master_gain_db": -3.35,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -7.6,
+      "lowpass_mix": 0.84,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small5.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small6.wav",
+      "source_sha256": "632b6a82e866751bf80bf9d3c06581c596bc81b7c1be082197a555aa1742714e",
+      "output": "blast_04.ogg",
+      "gain_db": 3.1,
+      "output_lufs": -25.3,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 1766798611,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.60675,
+        "decay_db_per_second": 60.0,
+        "original_duration_seconds": 0.7,
+        "duration_seconds": 1.30675,
+        "last_100ms_rms_dbfs": -104.9
+      },
+      "master_gain_db": 6.31,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -2.0,
+      "reflection_control": {
+        "onset_ms": 53,
+        "start_after_onset_ms": 63,
+        "ramp_ms": 80,
+        "attenuation_db": 8.5,
+        "lowpass_mix": 0.42,
+        "lowpass_hz": 2150,
+        "extra_decay_db_per_s_after_180ms": 13
+      },
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small6.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small6.wav",
+      "source_sha256": "632b6a82e866751bf80bf9d3c06581c596bc81b7c1be082197a555aa1742714e",
+      "output": "blast_far_04.ogg",
+      "derived_from": "blast_04.ogg",
+      "highpass_hz": 72,
+      "lowpass_hz": 2250,
+      "output_lufs": -32.4,
+      "tail_inherited_from": "blast_04.ogg",
+      "master_gain_db": -3.51,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -5.9,
+      "lowpass_mix": 0.84,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small6.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small7.wav",
+      "source_sha256": "8cae7677d472f04a89e58dd03d40dba18049517497ab1fa4786a27ef808a60e8",
+      "output": "blast_05.ogg",
+      "gain_db": 0.2,
+      "output_lufs": -25.3,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 1893272639,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.605938,
+        "decay_db_per_second": 60.0,
+        "original_duration_seconds": 0.5,
+        "duration_seconds": 1.105938,
+        "last_100ms_rms_dbfs": -84.8
+      },
+      "master_gain_db": 14.18,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.7,
+      "reflection_control": {
+        "onset_ms": 49,
+        "start_after_onset_ms": 72,
+        "ramp_ms": 92,
+        "attenuation_db": 3,
+        "lowpass_mix": 0.27,
+        "lowpass_hz": 2800,
+        "extra_decay_db_per_s_after_180ms": 8
+      },
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small7.wav"
+    },
+    {
+      "source": "[ai]firework_boom_small7.wav",
+      "source_sha256": "8cae7677d472f04a89e58dd03d40dba18049517497ab1fa4786a27ef808a60e8",
+      "output": "blast_far_05.ogg",
+      "derived_from": "blast_05.ogg",
+      "highpass_hz": 72,
+      "lowpass_hz": 2250,
+      "output_lufs": -32.4,
+      "tail_inherited_from": "blast_05.ogg",
+      "master_gain_db": -0.75,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -6.2,
+      "lowpass_mix": 0.84,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_small7.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big1.wav",
+      "source_sha256": "3f9b1a682f4bc994f2ecb36e97ed784b64c52034343e74e8ece8a9c8d481b87a",
+      "output": "large_blast_01.ogg",
+      "gain_db": 0.0,
+      "output_lufs": -21.8,
+      "master_gain_db": 7.16,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big1.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big2.wav",
+      "source_sha256": "c9f798534cda6727ee536d8c03dafcf634d3572df1b14dcda05ce8a31b880d0d",
+      "output": "large_blast_02.ogg",
+      "gain_db": -0.1,
+      "output_lufs": -21.8,
+      "master_gain_db": 4.86,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big2.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big3.wav",
+      "source_sha256": "473f97d7452df30bae55696fc2cfa18adc548f48a407ce52e74e8de4131491bf",
+      "output": "large_blast_03.ogg",
+      "gain_db": -0.7,
+      "output_lufs": -21.8,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 3511360696,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.720187,
+        "decay_db_per_second": 45.0,
+        "original_duration_seconds": 1.8,
+        "duration_seconds": 2.520188,
+        "last_100ms_rms_dbfs": -83.5
+      },
+      "master_gain_db": 8.28,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big3.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big4.wav",
+      "source_sha256": "60e9461de168a6499f30cb59d0163a77be168355093516368506cb0b16d69288",
+      "output": "large_blast_04.ogg",
+      "gain_db": -1.7,
+      "output_lufs": -21.8,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 1384608395,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.715583,
+        "decay_db_per_second": 45.0,
+        "original_duration_seconds": 1.9,
+        "duration_seconds": 2.615583,
+        "last_100ms_rms_dbfs": -84.6
+      },
+      "master_gain_db": 5.4,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.6,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big4.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big5.wav",
+      "source_sha256": "b23be9fd260a0f727d6c7b3f859c99656e1a09b05d587d65ff303fe636fbe8a3",
+      "output": "large_blast_05.ogg",
+      "gain_db": -2.7,
+      "output_lufs": -21.8,
+      "master_gain_db": 4.89,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.7,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big5.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big6.wav",
+      "source_sha256": "686106c732ce72f563293a29a68158040f198c6d6ced28c6f4b8e799923448e4",
+      "output": "large_blast_06.ogg",
+      "gain_db": 2.7,
+      "output_lufs": -21.9,
+      "tail_extension": {
+        "method": "seeded, aperiodic 80 ms late-tail grains; constant-power overlap-add and splice; exponential amplitude decay; cosine finish",
+        "seed": 1537728576,
+        "crossfade_seconds": 0.08,
+        "added_seconds": 0.743125,
+        "decay_db_per_second": 45.0,
+        "original_duration_seconds": 1.9,
+        "duration_seconds": 2.643125,
+        "last_100ms_rms_dbfs": -83.1
+      },
+      "master_gain_db": 7.02,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -1.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big6.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big_far1.wav",
+      "source_sha256": "7027d37501ef6ae431dec391313eae227e14c864ce21e0d746711dc61cfa98c5",
+      "output": "large_blast_far_01.ogg",
+      "gain_db": -7.7,
+      "output_lufs": -25.9,
+      "master_gain_db": 4.12,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -4.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big_far1.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big_far2.wav",
+      "source_sha256": "508a3c9ba5aea24651ef27d3aa93fb5cdb4812d59ee1a1b9de3dfe9a5dda8f84",
+      "output": "large_blast_far_02.ogg",
+      "gain_db": -8.1,
+      "output_lufs": -25.9,
+      "master_gain_db": 4.12,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -5.0,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big_far2.wav"
+    },
+    {
+      "source": "[ai]firework_boom_big_far3.wav",
+      "source_sha256": "4cc2d10bda33233ea550af9c0472f4d21361b9068311989417eb694f861616c5",
+      "output": "large_blast_far_03.ogg",
+      "gain_db": -5.7,
+      "output_lufs": -25.8,
+      "master_gain_db": 4.17,
+      "limiter_ceiling": 0.81,
+      "true_peak_dbtp": -3.3,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework_out/[ai]firework_boom_big_far3.wav"
+    },
+    {
+      "source": "firework-crackle1.wav",
+      "source_sha256": "a6079dc670cf537f1f9175e6f817957f99d2f350ac652108ac4868e06dd97c52",
+      "clip_seconds": [
+        0.047,
+        1.49
+      ],
+      "output": "twinkle_01.ogg",
+      "master_gain_db": -1.66,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -18.9,
+      "true_peak_dbtp": -1.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework-crackle1.wav"
+    },
+    {
+      "source": "firework-crackle1.wav",
+      "source_sha256": "a6079dc670cf537f1f9175e6f817957f99d2f350ac652108ac4868e06dd97c52",
+      "clip_seconds": [
+        0.047,
+        1.49
+      ],
+      "output": "twinkle_far_01.ogg",
+      "master_gain_db": -4.85,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -24.6,
+      "true_peak_dbtp": -6.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework-crackle1.wav"
+    },
+    {
+      "source": "firework-crackle2.wav",
+      "source_sha256": "a51016ccafc5efff697823f3116d18ae9da8100b7354b9e0ef5825160bc25917",
+      "clip_seconds": [
+        1.225,
+        2.695
+      ],
+      "output": "twinkle_02.ogg",
+      "source_url": "https://freesound.org/people/el_boss/sounds/588198/",
+      "master_gain_db": -1.62,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -19.0,
+      "true_peak_dbtp": -1.9,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework-crackle2.wav"
+    },
+    {
+      "source": "firework-crackle2.wav",
+      "source_sha256": "a51016ccafc5efff697823f3116d18ae9da8100b7354b9e0ef5825160bc25917",
+      "clip_seconds": [
+        1.225,
+        2.695
+      ],
+      "output": "twinkle_far_02.ogg",
+      "source_url": "https://freesound.org/people/el_boss/sounds/588198/",
+      "master_gain_db": -6.02,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -24.8,
+      "true_peak_dbtp": -8.1,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/firework-crackle2.wav"
+    },
+    {
+      "source": "[ai]firework_crackling,_hundreds_of_t_variation1.wav",
+      "source_sha256": "b0cf1f801115b5e7625a8c8c5cf6ed0636ac7a1a6e91a5f88f096641d62dc314",
+      "clip_seconds": [
+        1.392,
+        2.632
+      ],
+      "output": "twinkle_03.ogg",
+      "master_gain_db": 10.63,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -19.1,
+      "true_peak_dbtp": -1.7,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/[ai]firework_crackling,_hundreds_of_t_variation1.wav"
+    },
+    {
+      "source": "[ai]firework_crackling,_hundreds_of_t_variation1.wav",
+      "source_sha256": "b0cf1f801115b5e7625a8c8c5cf6ed0636ac7a1a6e91a5f88f096641d62dc314",
+      "clip_seconds": [
+        1.392,
+        2.632
+      ],
+      "output": "twinkle_far_03.ogg",
+      "master_gain_db": 4.27,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -24.7,
+      "true_peak_dbtp": -1.8,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/[ai]firework_crackling,_hundreds_of_t_variation1.wav"
+    },
+    {
+      "source": "[ai]firework_crackling,_hundreds_of_t_variation1.wav",
+      "source_sha256": "b0cf1f801115b5e7625a8c8c5cf6ed0636ac7a1a6e91a5f88f096641d62dc314",
+      "clip_seconds": [
+        3.29,
+        4.098
+      ],
+      "output": "twinkle_04.ogg",
+      "master_gain_db": 8.3,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -19.1,
+      "true_peak_dbtp": -1.7,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/[ai]firework_crackling,_hundreds_of_t_variation1.wav"
+    },
+    {
+      "source": "[ai]firework_crackling,_hundreds_of_t_variation1.wav",
+      "source_sha256": "b0cf1f801115b5e7625a8c8c5cf6ed0636ac7a1a6e91a5f88f096641d62dc314",
+      "clip_seconds": [
+        3.29,
+        4.098
+      ],
+      "output": "twinkle_far_04.ogg",
+      "master_gain_db": 2.7,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -24.7,
+      "true_peak_dbtp": -3.3,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/[ai]firework_crackling,_hundreds_of_t_variation1.wav"
+    },
+    {
+      "source": "[ai]firework_crackling,_hundreds_of_t_variation3.wav",
+      "source_sha256": "dd1c931f017a0e8ce29137398aacdfef613c642672c6d0bb8dd977e85694c653",
+      "clip_seconds": [
+        3.665,
+        5.58
+      ],
+      "output": "twinkle_05.ogg",
+      "master_gain_db": 9.27,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -19.0,
+      "true_peak_dbtp": -1.6,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/[ai]firework_crackling,_hundreds_of_t_variation3.wav"
+    },
+    {
+      "source": "[ai]firework_crackling,_hundreds_of_t_variation3.wav",
+      "source_sha256": "dd1c931f017a0e8ce29137398aacdfef613c642672c6d0bb8dd977e85694c653",
+      "clip_seconds": [
+        3.665,
+        5.58
+      ],
+      "output": "twinkle_far_05.ogg",
+      "master_gain_db": 5.37,
+      "limiter_ceiling": 0.81,
+      "output_lufs": -24.7,
+      "true_peak_dbtp": -5.1,
+      "source_path": "soundResource/ai-generated-and-freesound/raw/[ai]firework_crackling,_hundreds_of_t_variation3.wav"
+    }
+  ]
+}

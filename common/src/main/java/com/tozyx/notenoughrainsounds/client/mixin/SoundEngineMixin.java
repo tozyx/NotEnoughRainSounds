@@ -33,6 +33,7 @@ public abstract class SoundEngineMixin {
 
     @Inject(method = "play", at = @At("HEAD"), cancellable = true)
     private void notenoughrainsounds$weather(SoundInstance sound, CallbackInfo callback) {
-        if (NotEnoughRainSoundsClient.replaceWeatherSound(sound)) callback.cancel();
+        if (NotEnoughRainSoundsClient.replaceWeatherSound(sound)
+                || NotEnoughRainSoundsClient.replaceFireworkSound(sound)) callback.cancel();
     }
 }

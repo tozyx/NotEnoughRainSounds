@@ -19,6 +19,7 @@ public final class SoundConfig {
     public double volume = 1.0;
     public Rain rain = new Rain();
     public Weather weather = new Weather();
+    public Fireworks fireworks = new Fireworks();
 
     /** Background replacements are independent of material drops and their sampler. */
     public static final class Weather {
@@ -29,6 +30,19 @@ public final class SoundConfig {
     public static class Replacement {
         public boolean enabled = true;
         public double volume = 1.0;
+    }
+
+    public static final class Fireworks extends Replacement {
+        public static final int MIN_FAR_DISTANCE = 16;
+        public static final int MAX_FAR_DISTANCE = 128;
+        public static final int MAX_PER_GROUP = 50;
+        /** Full-volume voices per group. Keep the original JSON key for existing settings. */
+        public int maxConcurrentPerGroup = 20;
+        public int farDistance = 48;
+        public Replacement launch = new Replacement();
+        public Replacement blast = new Replacement();
+        public Replacement largeBlast = new Replacement();
+        public Replacement twinkle = new Replacement();
     }
 
     public static final class Thunder extends Replacement {
@@ -91,6 +105,18 @@ public final class SoundConfig {
         volume = unit(volume, 1.0);
         backgroundCutoffHz = clamp(backgroundCutoffHz, MIN_CUTOFF_HZ, MAX_CUTOFF_HZ);
         materialCutoffHz = clamp(materialCutoffHz, MIN_CUTOFF_HZ, MAX_CUTOFF_HZ);
+        if (fireworks == null) fireworks = new Fireworks();
+        fireworks.volume = unit(fireworks.volume, 1.0);
+        fireworks.maxConcurrentPerGroup = clamp(fireworks.maxConcurrentPerGroup, 1, Fireworks.MAX_PER_GROUP);
+        fireworks.farDistance = clamp(fireworks.farDistance, Fireworks.MIN_FAR_DISTANCE, Fireworks.MAX_FAR_DISTANCE);
+        if (fireworks.launch == null) fireworks.launch = new Replacement();
+        if (fireworks.blast == null) fireworks.blast = new Replacement();
+        if (fireworks.largeBlast == null) fireworks.largeBlast = new Replacement();
+        if (fireworks.twinkle == null) fireworks.twinkle = new Replacement();
+        fireworks.launch.volume = unit(fireworks.launch.volume, 1.0);
+        fireworks.blast.volume = unit(fireworks.blast.volume, 1.0);
+        fireworks.largeBlast.volume = unit(fireworks.largeBlast.volume, 1.0);
+        fireworks.twinkle.volume = unit(fireworks.twinkle.volume, 1.0);
         if (weather == null) weather = new Weather();
         if (weather.rain == null) weather.rain = new Replacement();
         if (weather.thunder == null) weather.thunder = new Thunder();

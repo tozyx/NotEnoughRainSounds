@@ -4,6 +4,9 @@ import com.tozyx.notenoughrainsounds.NotEnoughRainSounds;
 import com.tozyx.notenoughrainsounds.client.config.ConfigStore;
 import com.tozyx.notenoughrainsounds.client.config.SoundConfig;
 import java.io.IOException;
+import com.tozyx.notenoughrainsounds.client.firework.FireworkPlayer;
+import com.tozyx.notenoughrainsounds.client.firework.FireworkSound;
+import net.minecraft.sounds.SoundEvent;
 import com.tozyx.notenoughrainsounds.client.rain.RainPlayer;
 import com.tozyx.notenoughrainsounds.client.rain.RainSampler;
 import com.tozyx.notenoughrainsounds.client.weather.WeatherPlayer;
@@ -16,6 +19,7 @@ public final class NotEnoughRainSoundsClient {
     private static final RainSampler RAIN = new RainSampler();
     private static final RainPlayer PLAYER = new RainPlayer();
     private static final WeatherPlayer WEATHER = new WeatherPlayer();
+    private static final FireworkPlayer FIREWORKS = new FireworkPlayer();
     private static ConfigStore config;
     private NotEnoughRainSoundsClient() {
     }
@@ -30,6 +34,7 @@ public final class NotEnoughRainSoundsClient {
         if (config == null) return;
         PLAYER.clear(Minecraft.getInstance().getSoundManager());
         WEATHER.clear(Minecraft.getInstance().getSoundManager());
+        FIREWORKS.clear(Minecraft.getInstance().getSoundManager());
         // A broken first-launch file still leaves valid defaults available.
         if (config.reload()) NotEnoughRainSounds.LOGGER.info("Rain sound config loaded");
         RAIN.configure(config.current().rain);
@@ -45,6 +50,7 @@ public final class NotEnoughRainSoundsClient {
         config.save(draft);
         PLAYER.clear(Minecraft.getInstance().getSoundManager());
         WEATHER.clear(Minecraft.getInstance().getSoundManager());
+        FIREWORKS.clear(Minecraft.getInstance().getSoundManager());
         RAIN.configure(config.current().rain);
     }
 
@@ -57,9 +63,25 @@ public final class NotEnoughRainSoundsClient {
         return config != null && WEATHER.replace(Minecraft.getInstance(), config.current(), sound);
     }
 
+    /** Keep native timing and distance delay; select only the near/far recording family. */
+    public static SoundEvent fireworkSoundAtDistance(SoundEvent original, double x, double y, double z) {
+        if (config == null) return original;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) return original;
+        double distanceSquared = minecraft.gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z);
+        FireworkSound selected = FireworkSound.selectDistanceVariant(original.getLocation(), config.current(),
+                distanceSquared, id -> WeatherPlayer.available(minecraft.getSoundManager(), id));
+        return selected == null ? original : selected.nativeEvent();
+    }
+
+    public static boolean replaceFireworkSound(SoundInstance sound) {
+        return config != null && FIREWORKS.replace(Minecraft.getInstance(), config.current(), sound);
+    }
+
     public static void tick(Minecraft minecraft) {
         if (config == null) return;
         WEATHER.tick(minecraft, config.current());
+        FIREWORKS.tick(minecraft, config.current());
         if (!config.current().enabled || minecraft.level == null || minecraft.player == null) {
             RAIN.clear();
             PLAYER.clear(minecraft.getSoundManager());
