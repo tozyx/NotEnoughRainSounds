@@ -39,6 +39,7 @@ public final class SoundConfig {
         /** Full-volume voices per group. Keep the original JSON key for existing settings. */
         public int maxConcurrentPerGroup = 20;
         public int farDistance = 48;
+        public boolean preserveElytraLaunch = true;
         public Replacement launch = new Replacement();
         public Replacement blast = new Replacement();
         public Replacement largeBlast = new Replacement();

@@ -33,6 +33,7 @@ class FireworkConfigTest {
         assertTrue(store.reload());
         assertEquals(48, store.current().fireworks.farDistance);
         assertEquals(20, store.current().fireworks.maxConcurrentPerGroup);
+        assertTrue(store.current().fireworks.preserveElytraLaunch);
         assertEquals(.4, store.current().fireworks.volume);
         assertEquals(.25, store.current().fireworks.blast.volume);
     }
@@ -91,6 +92,7 @@ class FireworkConfigTest {
         draft.fireworks.volume = .7;
         draft.fireworks.farDistance = 72;
         draft.fireworks.maxConcurrentPerGroup = 4;
+        draft.fireworks.preserveElytraLaunch = false;
         draft.fireworks.launch.enabled = false;
         draft.fireworks.blast.volume = .4;
         draft.fireworks.largeBlast.volume = .8;
@@ -104,6 +106,7 @@ class FireworkConfigTest {
         assertEquals(.7, store.current().fireworks.volume);
         assertEquals(72, store.current().fireworks.farDistance);
         assertEquals(4, store.current().fireworks.maxConcurrentPerGroup);
+        assertFalse(store.current().fireworks.preserveElytraLaunch);
         assertFalse(store.current().fireworks.launch.enabled);
         assertEquals(.4, store.current().fireworks.blast.volume);
         assertEquals(.8, store.current().fireworks.largeBlast.volume);

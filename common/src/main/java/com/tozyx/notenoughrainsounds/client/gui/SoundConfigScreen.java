@@ -129,6 +129,7 @@ public final class SoundConfigScreen extends Screen {
                 value -> draft.fireworks.farDistance = value);
         toggle("fireworks_launch", draft.fireworks.launch.enabled, value -> draft.fireworks.launch.enabled = value);
         percent("fireworks_launch_volume", draft.fireworks.launch.volume, value -> draft.fireworks.launch.volume = value);
+        toggle("fireworks_elytra", draft.fireworks.preserveElytraLaunch, value -> draft.fireworks.preserveElytraLaunch = value);
         toggle("fireworks_blast", draft.fireworks.blast.enabled, value -> draft.fireworks.blast.enabled = value);
         percent("fireworks_blast_volume", draft.fireworks.blast.volume, value -> draft.fireworks.blast.volume = value);
         toggle("fireworks_large_blast", draft.fireworks.largeBlast.enabled, value -> draft.fireworks.largeBlast.enabled = value);
@@ -347,9 +348,9 @@ public final class SoundConfigScreen extends Screen {
             default -> text("draft_hint");
         };
         graphics.drawCenteredString(font, subtitle, width / 2, 54, 0xAAAAAA);
+        if (page == Page.WEATHER && status == null) return;
         Component message = status != null ? status
-                : text(page == Page.FIREWORKS ? "fireworks_hint"
-                        : page == Page.WEATHER ? "weather_setup_hint" : "weather_hint");
+                : text(page == Page.FIREWORKS ? "fireworks_hint" : "weather_hint");
         int y = height - 61;
         for (var line : font.split(message, width - 24).stream().limit(2).toList()) {
             graphics.drawCenteredString(font, line, width / 2, y, status == null ? 0xAAAAAA : 0xFF7777);

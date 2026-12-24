@@ -8,6 +8,8 @@
     "SoundOptionsScreenMixin",
     "SoundEngineMixin",
     "FireworkParticlesMixin",
+    "FireworkRocketAccessor",
+    "FireworkAttachmentMixin",
     "AbstractSoundInstanceAccessor",
     "SoundEnginePauseMixin",
     "ChannelPauseMixin",

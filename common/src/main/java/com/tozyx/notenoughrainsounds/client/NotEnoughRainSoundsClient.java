@@ -7,6 +7,7 @@ import java.io.IOException;
 import com.tozyx.notenoughrainsounds.client.firework.FireworkPlayer;
 import com.tozyx.notenoughrainsounds.client.firework.FireworkSound;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import com.tozyx.notenoughrainsounds.client.rain.RainPlayer;
 import com.tozyx.notenoughrainsounds.client.rain.RainSampler;
 import com.tozyx.notenoughrainsounds.client.weather.WeatherPlayer;
@@ -72,6 +73,15 @@ public final class NotEnoughRainSoundsClient {
         FireworkSound selected = FireworkSound.selectDistanceVariant(original.getLocation(), config.current(),
                 distanceSquared, id -> WeatherPlayer.available(minecraft.getSoundManager(), id));
         return selected == null ? original : selected.nativeEvent();
+    }
+
+    public static void recordElytraBoost(FireworkRocketEntity rocket) {
+        if (config == null) return;
+        SoundConfig settings = config.current();
+        if (!settings.enabled || !settings.fireworks.enabled || !settings.fireworks.launch.enabled
+                || !settings.fireworks.preserveElytraLaunch) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (rocket.level() == minecraft.level) FIREWORKS.recordBoost(minecraft, rocket.getId(), rocket.position());
     }
 
     public static boolean replaceFireworkSound(SoundInstance sound) {

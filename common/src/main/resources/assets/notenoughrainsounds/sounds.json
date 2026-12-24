@@ -869,11 +869,6 @@
         "name": "notenoughrainsounds:firework/blast_04",
         "stream": false,
         "weight": 1
-      },
-      {
-        "name": "notenoughrainsounds:firework/blast_05",
-        "stream": false,
-        "weight": 1
       }
     ]
   },
@@ -897,11 +892,6 @@
       },
       {
         "name": "notenoughrainsounds:firework/blast_far_04",
-        "stream": false,
-        "weight": 1
-      },
-      {
-        "name": "notenoughrainsounds:firework/blast_far_05",
         "stream": false,
         "weight": 1
       }

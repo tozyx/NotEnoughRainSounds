@@ -8,18 +8,30 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 
 /** Replaces native playback requests after vanilla's distance delay has elapsed. */
 public final class FireworkPlayer {
     private final List<Active> active = new ArrayList<>();
+    private final BoostLaunches boosts = new BoostLaunches();
     private ClientLevel level;
     private long ticks;
 
     public void clear(SoundManager sounds) {
         for (Active voice : active) sounds.stop(voice.sound());
         active.clear();
+        boosts.clear();
         level = null;
         ticks = 0;
+    }
+
+    public void recordBoost(Minecraft minecraft, int rocketId, Vec3 position) {
+        if (level != minecraft.level) {
+            clear(minecraft.getSoundManager());
+            level = minecraft.level;
+        }
+        boosts.record(rocketId, position, ticks);
     }
 
     public void tick(Minecraft minecraft, SoundConfig config) {
@@ -31,6 +43,7 @@ public final class FireworkPlayer {
         }
         if (minecraft.isPaused()) return;
         long tick = ticks++;
+        boosts.expire(ticks);
         active.removeIf(voice -> {
             SoundConfig.Replacement settings = voice.event().settings(config);
             if (!settings.enabled || settings.volume <= 0) {
@@ -44,6 +57,10 @@ public final class FireworkPlayer {
     public boolean replace(Minecraft minecraft, SoundConfig config, SoundInstance original) {
         if (minecraft.level == null || minecraft.player == null) return false;
         SoundManager sounds = minecraft.getSoundManager();
+        if (level == minecraft.level && config.fireworks.preserveElytraLaunch
+                && original.getSource() == SoundSource.AMBIENT && !original.isRelative()
+                && FireworkSound.LAUNCH.original().equals(original.getLocation())
+                && boosts.consume(original.getX(), original.getY(), original.getZ())) return false;
         var decision = FireworkSound.select(original.getLocation(), config,
                 id -> WeatherPlayer.available(sounds, id));
         if (decision.action() == FireworkSound.Action.KEEP_ORIGINAL) return false;
