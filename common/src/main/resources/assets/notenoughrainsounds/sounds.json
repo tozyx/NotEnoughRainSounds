@@ -836,5 +836,180 @@
         "preload": true
       }
     ]
+  },
+  "firework.launch": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.launch",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/launch_01",
+        "stream": false,
+        "weight": 1
+      }
+    ]
+  },
+  "firework.blast": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.blast",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/blast_01",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/blast_02",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/blast_03",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/blast_04",
+        "stream": false,
+        "weight": 1
+      }
+    ]
+  },
+  "firework.blast_far": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.blast",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/blast_far_01",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/blast_far_02",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/blast_far_03",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/blast_far_04",
+        "stream": false,
+        "weight": 1
+      }
+    ]
+  },
+  "firework.large_blast": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.large_blast",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/large_blast_01",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_02",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_03",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_04",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_05",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_06",
+        "stream": false,
+        "weight": 1
+      }
+    ]
+  },
+  "firework.large_blast_far": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.large_blast",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/large_blast_far_01",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_far_02",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/large_blast_far_03",
+        "stream": false,
+        "weight": 1
+      }
+    ]
+  },
+  "firework.twinkle": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.twinkle",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/twinkle_01",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_02",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_03",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_04",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_05",
+        "stream": false,
+        "weight": 1
+      }
+    ]
+  },
+  "firework.twinkle_far": {
+    "subtitle": "subtitles.notenoughrainsounds.firework.twinkle",
+    "sounds": [
+      {
+        "name": "notenoughrainsounds:firework/twinkle_far_01",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_far_02",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_far_03",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_far_04",
+        "stream": false,
+        "weight": 1
+      },
+      {
+        "name": "notenoughrainsounds:firework/twinkle_far_05",
+        "stream": false,
+        "weight": 1
+      }
+    ]
   }
 }
