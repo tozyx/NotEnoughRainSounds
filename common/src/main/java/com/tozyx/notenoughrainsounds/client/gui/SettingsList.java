@@ -37,11 +37,10 @@ final class SettingsList extends ContainerObjectSelectionList<SettingsList.Row> 
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered,
-                                   float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             widget.setPosition(getContentX(), getContentY() + 2);
             widget.setWidth(getContentWidth());
-            widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(graphics);
         }
 
         @Override

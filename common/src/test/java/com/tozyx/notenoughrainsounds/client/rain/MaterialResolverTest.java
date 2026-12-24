@@ -76,9 +76,9 @@ class MaterialResolverTest {
         }
     }
 
-    @Test void soilAndGravelSharingVanillaSoundTypeRemainDistinct() {
+    @Test void soilAndGravelSharingSoundSetRemainDistinct() {
         MaterialResolver resolver = new MaterialResolver(new SoundConfig().rain);
-        assertSame(Blocks.DIRT.defaultBlockState().getSoundType(), Blocks.GRAVEL.defaultBlockState().getSoundType());
+        assertEquals(Blocks.DIRT.defaultBlockState().getSounds(), Blocks.GRAVEL.defaultBlockState().getSounds());
         assertEquals(RainMaterial.GROUND, resolver.resolve(Blocks.DIRT.defaultBlockState(), false).material());
         assertEquals(RainMaterial.GRANULAR, resolver.resolve(Blocks.GRAVEL.defaultBlockState(), false).material());
         assertEquals(RainMaterial.CERAMIC,

@@ -5,7 +5,6 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -18,7 +17,7 @@ final class ThunderSound extends AbstractTickableSoundInstance {
     private final float dryGain;
     private final OcclusionGain shelter;
     private boolean resolved;
-    private WeighedSoundEvents event;
+    private boolean selectionAvailable;
     private float resourceVolume = 1;
     private float resourcePitch = 1;
 
@@ -51,17 +50,17 @@ final class ThunderSound extends AbstractTickableSoundInstance {
     @Override public float getPitch() { return pitch * resourcePitch; }
 
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager manager) {
-        if (resolved) return event;
-        event = super.getOrResolve(manager);
+    public boolean resolveAndSelectSound(SoundManager manager) {
+        if (resolved) return selectionAvailable;
+        selectionAvailable = super.resolveAndSelectSound(manager);
         resolved = true;
-        if (event != null && sound != SoundManager.EMPTY_SOUND && sound != SoundManager.INTENTIONALLY_EMPTY_SOUND) {
+        if (selectionAvailable) {
             resourceVolume = sound.getVolume().sample(random);
             resourcePitch = sound.getPitch().sample(random);
             sound = new Sound(sound.getLocation(), sound.getVolume(), sound.getPitch(), sound.getWeight(),
                     sound.getType(), sound.shouldStream(), sound.shouldPreload(), nativeRange);
         }
-        return event;
+        return selectionAvailable;
     }
 
     static Identifier profile(double distanceSquared) {

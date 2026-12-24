@@ -11,7 +11,9 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.GlazedTerracottaBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class MaterialResolver {
@@ -57,37 +59,39 @@ public final class MaterialResolver {
         if (state.getFluidState().is(FluidTags.LAVA) || state.is(Blocks.MAGMA_BLOCK)
                 || CampfireBlock.isLitCampfire(state)) return RainMaterial.VANILLA;
         if (state.is(BlockTags.LEAVES)) return RainMaterial.FOLIAGE;
-        SoundType sound = state.getSoundType();
-        if (is(sound, SoundType.BAMBOO, SoundType.BAMBOO_SAPLING, SoundType.BAMBOO_WOOD, SoundType.BAMBOO_WOOD_HANGING_SIGN)
+        // Compare registry keys so classification also works before datapack values are resolved.
+        ResourceKey<BlockSoundSet> sound = state.getSounds().orElse(null);
+        if (is(sound, BlockSoundSets.BAMBOO, BlockSoundSets.BAMBOO_SAPLING, BlockSoundSets.BAMBOO_WOOD, BlockSoundSets.BAMBOO_WOOD_HANGING_SIGN)
                 || state.is(Blocks.BAMBOO_SIGN) || state.is(Blocks.BAMBOO_WALL_SIGN)) return RainMaterial.BAMBOO;
         if (state.is(BlockTags.PLANKS) || state.is(BlockTags.LOGS) || state.is(BlockTags.ALL_SIGNS)) return RainMaterial.WOOD;
         if (state.is(BlockTags.WOOL) || state.is(BlockTags.WOOL_CARPETS) || state.is(BlockTags.SNOW)) return RainMaterial.SOFT;
         if (state.is(BlockTags.TERRACOTTA) || state.is(Blocks.TERRACOTTA) || state.getBlock() instanceof GlazedTerracottaBlock
                 || state.is(Blocks.BRICKS) || state.is(Blocks.BRICK_SLAB)
                 || state.is(Blocks.BRICK_STAIRS) || state.is(Blocks.BRICK_WALL)) return RainMaterial.CERAMIC;
-        // Several soil blocks share vanilla's GRAVEL sound type with actual gravel.
+        // Several soil blocks share vanilla's GRAVEL sound set with actual gravel.
         if (state.is(BlockTags.DIRT) || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT)
                 || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL)
                 || state.is(Blocks.DIRT_PATH) || state.is(Blocks.FARMLAND)) return RainMaterial.GROUND;
-        if (is(sound, SoundType.WOOD, SoundType.NETHER_WOOD, SoundType.CHERRY_WOOD,
-                SoundType.STEM, SoundType.SCAFFOLDING, SoundType.CHISELED_BOOKSHELF)) return RainMaterial.WOOD;
-        if (is(sound, SoundType.METAL, SoundType.IRON, SoundType.ANVIL, SoundType.COPPER, SoundType.COPPER_BULB,
-                SoundType.COPPER_GRATE, SoundType.NETHERITE_BLOCK, SoundType.CHAIN,
-                SoundType.LANTERN, SoundType.HEAVY_CORE, SoundType.SPAWNER)) return RainMaterial.METAL;
-        if (is(sound, SoundType.GLASS, SoundType.AMETHYST, SoundType.AMETHYST_CLUSTER)) return RainMaterial.GLASS;
-        if (is(sound, SoundType.BIG_DRIPLEAF, SoundType.SMALL_DRIPLEAF, SoundType.AZALEA_LEAVES,
-                SoundType.CHERRY_LEAVES, SoundType.LILY_PAD, SoundType.VINE)) return RainMaterial.FOLIAGE;
-        if (is(sound, SoundType.GRASS, SoundType.WET_GRASS, SoundType.MUD, SoundType.PACKED_MUD,
-                SoundType.ROOTED_DIRT, SoundType.MOSS, SoundType.MOSS_CARPET, SoundType.SOUL_SOIL)) return RainMaterial.GROUND;
-        if (is(sound, SoundType.SAND, SoundType.GRAVEL, SoundType.SOUL_SAND,
-                SoundType.SUSPICIOUS_SAND, SoundType.SUSPICIOUS_GRAVEL)) return RainMaterial.GRANULAR;
-        if (is(sound, SoundType.WOOL, SoundType.SNOW, SoundType.POWDER_SNOW, SoundType.SPONGE,
-                SoundType.WET_SPONGE)) return RainMaterial.SOFT;
-        if (is(sound, SoundType.DECORATED_POT, SoundType.DECORATED_POT_CRACKED, SoundType.MUD_BRICKS)) return RainMaterial.CERAMIC;
-        if (is(sound, SoundType.STONE, SoundType.DEEPSLATE, SoundType.DEEPSLATE_BRICKS,
-                SoundType.DEEPSLATE_TILES, SoundType.POLISHED_DEEPSLATE, SoundType.TUFF,
-                SoundType.TUFF_BRICKS, SoundType.POLISHED_TUFF, SoundType.CALCITE,
-                SoundType.BASALT, SoundType.DRIPSTONE_BLOCK)) return RainMaterial.STONE;
+        if (is(sound, BlockSoundSets.WOOD, BlockSoundSets.NETHER_WOOD, BlockSoundSets.CHERRY_WOOD,
+                BlockSoundSets.STEM, BlockSoundSets.SCAFFOLDING, BlockSoundSets.CHISELED_BOOKSHELF)) return RainMaterial.WOOD;
+        if (is(sound, BlockSoundSets.METAL, BlockSoundSets.IRON, BlockSoundSets.ANVIL, BlockSoundSets.COPPER, BlockSoundSets.COPPER_BULB,
+                BlockSoundSets.COPPER_GRATE, BlockSoundSets.NETHERITE_BLOCK, BlockSoundSets.CHAIN,
+                BlockSoundSets.LANTERN, BlockSoundSets.HEAVY_CORE, BlockSoundSets.SPAWNER)) return RainMaterial.METAL;
+        if (is(sound, BlockSoundSets.GLASS, BlockSoundSets.AMETHYST_BLOCK, BlockSoundSets.AMETHYST_CLUSTER,
+                BlockSoundSets.SMALL_AMETHYST_BUD, BlockSoundSets.MEDIUM_AMETHYST_BUD, BlockSoundSets.LARGE_AMETHYST_BUD)) return RainMaterial.GLASS;
+        if (is(sound, BlockSoundSets.BIG_DRIPLEAF, BlockSoundSets.SMALL_DRIPLEAF, BlockSoundSets.AZALEA_LEAVES,
+                BlockSoundSets.CHERRY_LEAVES, BlockSoundSets.LILY_PAD, BlockSoundSets.VINE)) return RainMaterial.FOLIAGE;
+        if (is(sound, BlockSoundSets.GRASS, BlockSoundSets.WET_GRASS, BlockSoundSets.MUD, BlockSoundSets.PACKED_MUD,
+                BlockSoundSets.ROOTED_DIRT, BlockSoundSets.MOSS, BlockSoundSets.MOSS_CARPET, BlockSoundSets.SOUL_SOIL)) return RainMaterial.GROUND;
+        if (is(sound, BlockSoundSets.SAND, BlockSoundSets.GRAVEL, BlockSoundSets.SOUL_SAND,
+                BlockSoundSets.SUSPICIOUS_SAND, BlockSoundSets.SUSPICIOUS_GRAVEL)) return RainMaterial.GRANULAR;
+        if (is(sound, BlockSoundSets.WOOL, BlockSoundSets.SNOW, BlockSoundSets.POWDER_SNOW, BlockSoundSets.SPONGE,
+                BlockSoundSets.WET_SPONGE)) return RainMaterial.SOFT;
+        if (is(sound, BlockSoundSets.DECORATED_POT, BlockSoundSets.DECORATED_POT_CRACKED, BlockSoundSets.MUD_BRICKS)) return RainMaterial.CERAMIC;
+        if (is(sound, BlockSoundSets.STONE, BlockSoundSets.DEEPSLATE, BlockSoundSets.DEEPSLATE_BRICKS,
+                BlockSoundSets.DEEPSLATE_TILES, BlockSoundSets.POLISHED_DEEPSLATE, BlockSoundSets.TUFF,
+                BlockSoundSets.TUFF_BRICKS, BlockSoundSets.POLISHED_TUFF, BlockSoundSets.CALCITE,
+                BlockSoundSets.BASALT, BlockSoundSets.DRIPSTONE_BLOCK)) return RainMaterial.STONE;
         return RainMaterial.VANILLA;
     }
 
@@ -95,8 +99,9 @@ public final class MaterialResolver {
         return state.is(BlockTags.LEAVES) || state.is(Blocks.BIG_DRIPLEAF) || state.is(Blocks.SMALL_DRIPLEAF);
     }
 
-    private static boolean is(SoundType actual, SoundType... candidates) {
-        for (SoundType candidate : candidates) if (candidate == actual) return true;
+    @SafeVarargs
+    private static boolean is(ResourceKey<BlockSoundSet> actual, ResourceKey<BlockSoundSet>... candidates) {
+        for (ResourceKey<BlockSoundSet> candidate : candidates) if (candidate.equals(actual)) return true;
         return false;
     }
 

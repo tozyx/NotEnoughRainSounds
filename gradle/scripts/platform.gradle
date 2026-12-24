@@ -27,7 +27,8 @@ loom {
 processResources {
     def properties = [version: project.version, minecraft_version: rootProject.minecraft_version,
                       fabric_loader_min_version: rootProject.fabric_loader_min_version,
-                      neoforge_version: rootProject.neoforge_version]
+                      minecraft_min_version: rootProject.minecraft_min_version,
+                      neoforge_min_version: rootProject.neoforge_min_version]
     inputs.properties properties
     filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand properties }
 }

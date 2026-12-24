@@ -31,9 +31,9 @@ dependencies {
     shadowCommon(project(path: ':common', configuration: 'runtimeElements')) { transitive = false }
 
     // Local development runtime only: https://modrinth.com/mod/better-modlist
-    if (rootProject.enable_dev_mods.toBoolean()) {
-        localRuntime('maven.modrinth:better-modlist:26.3.0') {
-            transitive = false
-        }
-    }
+//    if (rootProject.enable_dev_mods.toBoolean()) {
+//        localRuntime('maven.modrinth:better-modlist:26.3.0') {
+//            transitive = false
+//        }
+//    }
 }

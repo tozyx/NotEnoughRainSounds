@@ -4,13 +4,12 @@ import com.tozyx.notenoughrainsounds.client.mixin.AbstractSoundInstanceAccessor;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 /** Native timing and position; spatial mono samples, with filtering instead of slowed sheltered rain. */
 class BackgroundRainSound extends AbstractSoundInstance {
-    private WeighedSoundEvents event;
+    private boolean selectionAvailable;
     private boolean resolved;
     private float resourceVolume = 1;
     private float resourcePitch = 1;
@@ -53,15 +52,15 @@ class BackgroundRainSound extends AbstractSoundInstance {
     @Override public float getPitch() { return pitch * resourcePitch; }
 
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager manager) {
+    public boolean resolveAndSelectSound(SoundManager manager) {
         if (!resolved) {
-            event = super.getOrResolve(manager);
+            selectionAvailable = super.resolveAndSelectSound(manager);
             resolved = true;
             if (sound != null) {
                 resourceVolume = sound.getVolume().sample(random);
                 resourcePitch = sound.getPitch().sample(random);
             }
         }
-        return event;
+        return selectionAvailable;
     }
 }

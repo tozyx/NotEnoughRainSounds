@@ -118,8 +118,7 @@ public final class WeatherPlayer {
             } else {
                 sound = new BackgroundRainSound(original, decision.event(), decision.volumeMultiplier());
             }
-            if (sound.getOrResolve(sounds) == null || sound.getSound() == SoundManager.EMPTY_SOUND
-                    || sound.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) return null;
+            if (!sound.resolveAndSelectSound(sounds)) return null;
             // Guard command/mod-driven floods without stopping older native-triggered recordings.
             if (rain.size() >= 64) return PlayResult.NOT_STARTED;
             PlayResult result = sounds.play(sound);
@@ -129,8 +128,7 @@ public final class WeatherPlayer {
         // Let long tails finish. A full budget consumes the request without starting a vanilla fallback.
         if (!config.weather.thunder.hasRoom(thunder.size())) return PlayResult.NOT_STARTED;
         // Resolve native range and gain once, at the already-scheduled native playback time.
-        if (original.getOrResolve(sounds) == null || original.getSound() == SoundManager.EMPTY_SOUND
-                || original.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) return null;
+        if (!original.resolveAndSelectSound(sounds)) return null;
         Vec3 source = new Vec3(original.getX(), original.getY(), original.getZ());
         double distance = original.isRelative() ? 0 : previousListener.distanceToSqr(source);
         Identifier profile = ThunderSound.profile(distance);

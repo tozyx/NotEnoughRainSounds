@@ -3,7 +3,8 @@ package com.tozyx.notenoughrainsounds.client.weather;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -37,7 +38,8 @@ class WeatherPlaybackTest {
                 RandomSource.create(1), false, 0, SoundInstance.Attenuation.LINEAR, 20, 65, 0, false) {
             @Override public float getVolume() { return 10000; }
             @Override public float getPitch() { return 1; }
-            @Override public net.minecraft.client.resources.sounds.Sound getSound() { return SoundManager.EMPTY_SOUND; }
+            @Override public net.minecraft.client.resources.sounds.Sound getSound() { return new Sound(thunder.original(), ConstantFloat.of(1), ConstantFloat.of(1),
+                    1, Sound.Type.FILE, false, false, 16); }
         };
         var sound = new ThunderSound(original, thunder.replacement(), .8, true);
         assertEquals(.52F, sound.getVolume(), 1e-6);

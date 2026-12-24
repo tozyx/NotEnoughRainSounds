@@ -5,6 +5,7 @@ import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
 
 /** The native request still owns the recording lifetime; ticks update only its acoustic path. */
 final class FilteredBackgroundRainSound extends BackgroundRainSound implements TickableSoundInstance, FilteredRainVoice {
@@ -21,16 +22,16 @@ final class FilteredBackgroundRainSound extends BackgroundRainSound implements T
         sourcePoint = new Vec3(x, y, z);
     }
 
-    @Override public WeighedSoundEvents getOrResolve(SoundManager manager) {
-        WeighedSoundEvents outdoor = super.getOrResolve(manager);
-        if (!initiallyBlocked || outdoor == null || outdoor.getSubtitle() == null) return outdoor;
+    @Override public boolean resolveAndSelectSound(SoundManager manager) {
+        if (!super.resolveAndSelectSound(manager)) return false;
+        WeighedSoundEvents outdoor = getSoundEvent();
+        if (!initiallyBlocked || outdoor.getSubtitle() == null) return true;
         if (shelteredEvent == null) {
-            shelteredEvent = new WeighedSoundEvents(WeatherSoundPolicy.Event.RAIN_ABOVE.replacement(),
-                    "subtitles.notenoughrainsounds.weather.rain.above");
+            shelteredEvent = new WeighedSoundEvents(Component.translatable("subtitles.notenoughrainsounds.weather.rain.above"));
             shelteredEvent.addSound(outdoor);
         }
         soundEvent = shelteredEvent;
-        return shelteredEvent;
+        return true;
     }
 
     Vec3 sourcePoint() { return sourcePoint; }

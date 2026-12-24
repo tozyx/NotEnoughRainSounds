@@ -4,7 +4,6 @@ import com.tozyx.notenoughrainsounds.client.weather.FilteredRainVoice;
 import com.tozyx.notenoughrainsounds.client.weather.OcclusionGain;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -18,7 +17,7 @@ final class MaterialRainSound extends AbstractTickableSoundInstance implements F
     private float gain;
     private MaterialEnvelope envelope;
     private boolean resolved;
-    private WeighedSoundEvents event;
+    private boolean selectionAvailable;
     private float resourceVolume = 1;
     private float resourcePitch = 1;
 
@@ -38,16 +37,16 @@ final class MaterialRainSound extends AbstractTickableSoundInstance implements F
     }
 
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager manager) {
+    public boolean resolveAndSelectSound(SoundManager manager) {
         if (!resolved) {
-            event = super.getOrResolve(manager);
+            selectionAvailable = super.resolveAndSelectSound(manager);
             resolved = true;
             if (sound != null) {
                 resourceVolume = sound.getVolume().sample(random);
                 resourcePitch = sound.getPitch().sample(random);
             }
         }
-        return event; // Keep one selected take and its resource gain/pitch throughout this voice.
+        return selectionAvailable; // Keep one selected take and its resource gain/pitch throughout this voice.
     }
 
     void gain(float gain) {

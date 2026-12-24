@@ -116,8 +116,7 @@ public final class RainPlayer {
                     position.add(0, MaterialRainSound.SURFACE_OFFSET, 0), kind);
             MaterialRainSound instance = new MaterialRainSound(kind, gain, pitch, random, position, blocked);
             if (config.rainLowPass) instance.rainOcclusion().filterAt(config.materialCutoffHz);
-            if (instance.getOrResolve(sounds) == null || instance.getSound() == SoundManager.EMPTY_SOUND
-                    || instance.getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND) continue;
+            if (!instance.resolveAndSelectSound(sounds)) continue;
             OptionalDouble seconds = durations.computeIfAbsent(instance.getSound().getPath(),
                     key -> duration(minecraft, key));
             float layerGain = kind == RainSound.PLANT_DRIP ? 1 : layerGain(seconds, instance.getPitch());

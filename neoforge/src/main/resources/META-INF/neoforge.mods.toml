@@ -7,7 +7,7 @@ version = "${version}"
 displayName = "Not Enough Rain Sounds"
 iconFile = "notenoughrainsounds-logo.png"
 authors = "tozyx"
-displayURL = "https://github.com/tozyx/NotEnoughRainSounds"
+displayURL = "https://www.curseforge.com/minecraft/mc-mods/not-enough-rain-sounds"
 description = '''Material-aware rain and carefully designed sound details for Minecraft.'''
 
 [[mixins]]
@@ -16,13 +16,13 @@ config = "notenoughrainsounds.client.mixins.json"
 [[dependencies.notenoughrainsounds]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge_version},)"
+versionRange = "[${neoforge_min_version},)"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.notenoughrainsounds]]
 modId = "minecraft"
 type = "required"
-versionRange = "[${minecraft_version}]"
+versionRange = "[${minecraft_min_version}],[${minecraft_version}]"
 ordering = "NONE"
 side = "CLIENT"

@@ -43,6 +43,7 @@ public abstract class SoundEngineMixin {
     @Inject(method = "play", at = @At("HEAD"), cancellable = true)
     private void notenoughrainsounds$weather(SoundInstance instance, CallbackInfoReturnable<SoundEngine.PlayResult> callback) {
         SoundEngine.PlayResult result = NotEnoughRainSoundsClient.replaceWeatherSound(instance);
+        if (result == null) result = NotEnoughRainSoundsClient.replaceFireworkSound(instance);
         if (result != null) callback.setReturnValue(result);
     }
 }
