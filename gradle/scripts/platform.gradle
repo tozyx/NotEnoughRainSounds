@@ -51,3 +51,5 @@ sourcesJar {
     dependsOn commonSources
     from commonSources.flatMap { it.archiveFile }.map { zipTree(it) }
 }
+
+apply from: rootProject.file('gradle/scripts/publish.gradle')

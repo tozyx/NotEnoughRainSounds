@@ -1,5 +1,6 @@
 plugins {
     id 'base'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
     id 'dev.architectury.loom-no-remap' version '1.17.493' apply false
     id 'architectury-plugin' version '3.5.170'
     id 'com.gradleup.shadow' version '9.3.2' apply false
@@ -36,4 +37,25 @@ tasks.named('build') {
 
 tasks.named('clean') {
     dependsOn ':common:clean', ':fabric:clean', ':neoforge:clean'
+}
+
+// Publishing is opt-in and never runs as part of build.
+['Fabric': 'fabric', 'NeoForge': 'neoforge'].each { label, loader ->
+    tasks.register("publish${label}") {
+        group = 'publishing'
+        description = "Publish the ${label} release JAR to CurseForge."
+        dependsOn ":${loader}:publishMods"
+    }
+}
+
+tasks.register('verifyRelease') {
+    group = 'publishing'
+    description = 'Run tests and check both release JARs without uploading.'
+    dependsOn ':fabric:verifyReleaseJar', ':neoforge:verifyReleaseJar'
+}
+
+tasks.register('publishAll') {
+    group = 'publishing'
+    description = 'Publish both releases to CurseForge. Use -PpublishDryRun=true to preview.'
+    dependsOn 'verifyRelease', 'publishFabric', 'publishNeoForge'
 }
