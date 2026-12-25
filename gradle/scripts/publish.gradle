@@ -1,0 +1,56 @@
+// Use the same artifact as assemble, never a dev or sources JAR.
+def releaseJar = tasks.named('remapJar').flatMap { it.archiveFile }
+def loader = project.name
+def versions = [rootProject.findProperty('minecraft_min_version'), rootProject.minecraft_version].findAll().unique()
+def notes = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText
+// Any occurrence of this flag must prevent a real upload, even without a value.
+def preview = providers.gradleProperty('publishDryRun').isPresent()
+def token = providers.environmentVariable('CURSEFORGE_TOKEN').orElse(providers.gradleProperty('CURSEFORGE_TOKEN'))
+
+publishMods {
+    file = releaseJar
+    changelog = notes
+    type = STABLE
+    def loaderName = loader == 'fabric' ? 'Fabric' : 'NeoForge'
+    def modVersion = project.version.toString()
+    def highestVersion = rootProject.minecraft_version
+    displayName = type.map { releaseType ->
+        def suffix = releaseType.name() == 'BETA' && !modVersion.endsWith('-beta') ? '-beta' : ''
+        "${modVersion}${suffix} for ${loaderName} ${highestVersion}".toString()
+    }
+    modLoaders.add(loader)
+    dryRun = preview
+    curseforge {
+        projectId = '1831706'
+        accessToken = preview ? 'dry-run' : token
+        minecraftVersions.addAll(versions)
+        client = true
+        server = false
+    }
+}
+
+def checkJar = tasks.register('verifyReleaseJar') {
+    group = 'verification'
+    dependsOn ':common:test'
+    inputs.file(releaseJar)
+    inputs.property('releaseNotes', notes)
+    def expectedVersion = project.version.toString()
+    doLast {
+        if (notes.get().readLines().find { it.trim() }?.trim() != "## ${expectedVersion}") {
+            throw new GradleException("Update CHANGELOG.md for ${expectedVersion} before publishing.")
+        }
+        def artifact = releaseJar.get().asFile
+        new java.util.jar.JarFile(artifact).withCloseable { jar ->
+            def descriptor = loader == 'fabric' ? 'fabric.mod.json' : 'META-INF/neoforge.mods.toml'
+            if (!jar.getEntry(descriptor) || !jar.getEntry('assets/notenoughrainsounds/sounds.json')) {
+                throw new GradleException("Incomplete release JAR: ${artifact.name}")
+            }
+        }
+        logger.lifecycle("Verified ${artifact.name} for Minecraft ${versions.join(', ')}")
+    }
+}
+
+tasks.matching { it.name == 'publishCurseforge' }.configureEach {
+    dependsOn checkJar
+    mustRunAfter ':verifyRelease'
+}
